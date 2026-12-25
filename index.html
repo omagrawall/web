@@ -38,6 +38,7 @@ textarea{width:100%;box-sizing:border-box;height:90px}
 <div id="ad-stage" hidden style="position:relative;aspect-ratio:1.586;background:#111;border-radius:12px;overflow:hidden"><video id="ad-v" muted playsinline style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;inset:4%;border:3px dashed #39ff88;border-radius:12px"></div></div>
 <p id="ad-msg" role="status" style="margin:0;text-align:center;font-weight:700"></p>
 <label class="btn" for="ad-file" id="ad-pick"></label><input type="file" id="ad-file" accept="image/*" capture="environment" hidden>
+<div id="ph" hidden style="text-align:center"><img id="ph-img" alt="Patient photo" style="width:120px;border-radius:8px"><br><a class="btn" id="ph-save" download="patient-photo.jpg" style="display:inline-block;text-decoration:none">⬇ Photo</a></div>
 <input id="aadhaar" inputmode="numeric" maxlength="14" autocomplete="off"><div class="two"><label style="text-align:left">मरीज़ का नाम<input id="pf-hfn" autocomplete="off"></label><label style="text-align:left">मरीज़ का उपनाम<input id="pf-hln" autocomplete="off"></label><label style="text-align:left">First Name<input id="pf-fn" autocomplete="off"></label><label style="text-align:left">Last Name<input id="pf-ln" autocomplete="off"></label><label style="text-align:left">Gender<input id="pf-gender" autocomplete="off"></label><label style="text-align:left">Age: Years<input id="pf-y" autocomplete="off"></label><label style="text-align:left">Months<input id="pf-m" autocomplete="off"></label><label style="text-align:left">Days<input id="pf-d" autocomplete="off"></label><label style="text-align:left">Date of Birth<input id="pf-dob" autocomplete="off"></label><label style="text-align:left">House No., Street<input id="pf-house" autocomplete="off"></label><label style="text-align:left">Gram Panchayat<input id="pf-gp" autocomplete="off"></label><label style="text-align:left">Village<input id="pf-village" autocomplete="off"></label><label style="text-align:left">Tehsil<input id="pf-tehsil" autocomplete="off"></label><label style="text-align:left">District<input id="pf-district" autocomplete="off"></label><label style="text-align:left">State<input id="pf-state" autocomplete="off"></label><label style="text-align:left">Father's/Husband's Name<input id="pf-father" autocomplete="off"></label></div></section>
 <section><h2 data-t="photo"></h2>
 <button class="main" id="start" data-t="open"></button>
@@ -132,7 +133,7 @@ $("save").onclick=()=>{
  if(!name){$("msg").textContent=t("needName");return}
  if(!(s>=70&&s<=250&&d>=40&&d<=150&&s>d)||(p&&!(+p>=30&&+p<=220))){$("msg").textContent=t("bad");return}
  const n=new Date(),two=x=>String(x).padStart(2,"0");
- records.push([`${two(n.getDate())}-${two(n.getMonth()+1)}-${n.getFullYear()}`,`${two(n.getHours())}:${two(n.getMinutes())}`,name,s,d,p,rr.value,rr.child?"Child":"Adult",maskAadhaar($("aadhaar").value),Object.fromEntries([...document.querySelectorAll("[id^=pf-]")].map(e=>[e.id.slice(3),e.value.trim()]))]);document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");
+ records.push([`${two(n.getDate())}-${two(n.getMonth()+1)}-${n.getFullYear()}`,`${two(n.getHours())}:${two(n.getMinutes())}`,name,s,d,p,rr.value,rr.child?"Child":"Adult",maskAadhaar($("aadhaar").value),Object.fromEntries([...document.querySelectorAll("[id^=pf-]")].map(e=>[e.id.slice(3),e.value.trim()]))]);document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");$("ph").hidden=true;
  let ok=true;try{localStorage.setItem("jss-bp",JSON.stringify(records))}catch(e){ok=false}
  rr.child=false;rr.clear();for(const id of["name","aadhaar","v0","v1","v2"])$(id).value="";try{sessionStorage.removeItem("jss-name")}catch(e){}closeView();$("msg").textContent=t(ok?"saved":"notStored");paint();
 };
@@ -352,9 +353,9 @@ label();
 /* Aadhaar: card frame mein aate hi apne aap scan */
 (()=>{
 const el=id=>document.getElementById(id),v=el("ad-v"),stage=el("ad-stage"),btn=el("ad-btn");
-const T={hi:["🪪 आधार स्कैन करें","स्कैन बंद करें","📁 आधार की फोटो लें","आधार नंबर (आखिरी 4 अंक सेव होंगे)","कार्ड को हरे निशान के अंदर रखें","तैयार हो रहा है…","पढ़ लिया ✓ कार्ड से मिलाएँ","पूरा नहीं पढ़ा, कार्ड से देखकर भरें","कैमरा नहीं खुला","स्कैनर लोड नहीं हुआ, इंटरनेट देखें"," (फोटो Claude को भेजी जाएगी)","QR पढ़ लिया ✓ अब आगे का हिस्सा दिखाएँ","आगे का पढ़ लिया ✓ अब पीछे (QR) दिखाएँ","1/2 आगे का हिस्सा: कार्ड स्थिर रखें (या तस्वीर पर छूएँ)","✓ आगे का हो गया। अब कार्ड पलटें","साफ़ नहीं आया। थोड़ा पास लाएँ और स्थिर रखें","2/2 पीछे का हिस्सा: QR पास और स्थिर रखें"],
-cg:["🪪 आधार स्कैन करव","स्कैन बंद करव","📁 आधार के फोटो खींचव","आधार नंबर (आखरी 4 अंक सेव होही)","कार्ड ला हरियर निशान के भीतर रखव","तियार होवत हे…","पढ़ लेहे गे ✓ कार्ड ले मिलावव","पूरा नइ पढ़िस, कार्ड देख के भरव","कैमरा नइ खुलिस","स्कैनर लोड नइ होइस, इंटरनेट देखव"," (फोटो Claude ला भेजे जाही)","QR पढ़ लेहे गे ✓ अब आगू के भाग देखावव","आगू के पढ़ लेहे गे ✓ अब पाछू (QR) देखावव","1/2 आगू के भाग: कार्ड थिर धरव (या फोटो ला छुवव)","✓ आगू के होगे। अब कार्ड पलटव","साफ नइ आइस। थोरिक लकठा लावव अउ थिर धरव","2/2 पाछू के भाग: QR लकठा अउ थिर धरव"],
-en:["🪪 Scan Aadhaar","Stop scanning","📁 Take Aadhaar photo","Aadhaar number (last 4 digits are saved)","Hold the card inside the green outline","Getting ready…","Read ✓ Check against the card","Not fully read, fill from the card","Camera did not open","Scanner did not load, check internet"," (photo is sent to Claude)","QR read ✓ Now show the front","Front read ✓ Now show the back (QR)","1/2 Front: hold the card still (or tap the picture)","✓ Front done. Now turn the card over","Not clear. Move a bit closer and hold still","2/2 Back: keep the QR close and still"]};
+const T={hi:["🪪 आधार स्कैन करें","स्कैन बंद करें","📁 आधार की फोटो लें","आधार नंबर (आखिरी 4 अंक सेव होंगे)","कार्ड को हरे निशान के अंदर रखें","तैयार हो रहा है…","पढ़ लिया ✓ कार्ड से मिलाएँ","पूरा नहीं पढ़ा, कार्ड से देखकर भरें","कैमरा नहीं खुला","स्कैनर लोड नहीं हुआ, इंटरनेट देखें"," (फोटो Claude को भेजी जाएगी)","QR पढ़ लिया ✓ अब आगे का हिस्सा दिखाएँ","आगे का पढ़ लिया ✓ अब पीछे (QR) दिखाएँ","1/2 आगे का हिस्सा: कार्ड स्थिर रखें (या तस्वीर पर छूएँ)","✓ आगे का हो गया। अब कार्ड पलटें","साफ़ नहीं आया। थोड़ा पास लाएँ और स्थिर रखें","2/2 पीछे का हिस्सा: QR पास और स्थिर रखें","✓ पीछे का हो गया। अब आगे का हिस्सा दिखाएँ","आगे और पीछे अलग-अलग कार्ड के हैं। फिर से स्कैन करें"],
+cg:["🪪 आधार स्कैन करव","स्कैन बंद करव","📁 आधार के फोटो खींचव","आधार नंबर (आखरी 4 अंक सेव होही)","कार्ड ला हरियर निशान के भीतर रखव","तियार होवत हे…","पढ़ लेहे गे ✓ कार्ड ले मिलावव","पूरा नइ पढ़िस, कार्ड देख के भरव","कैमरा नइ खुलिस","स्कैनर लोड नइ होइस, इंटरनेट देखव"," (फोटो Claude ला भेजे जाही)","QR पढ़ लेहे गे ✓ अब आगू के भाग देखावव","आगू के पढ़ लेहे गे ✓ अब पाछू (QR) देखावव","1/2 आगू के भाग: कार्ड थिर धरव (या फोटो ला छुवव)","✓ आगू के होगे। अब कार्ड पलटव","साफ नइ आइस। थोरिक लकठा लावव अउ थिर धरव","2/2 पाछू के भाग: QR लकठा अउ थिर धरव","✓ पाछू के होगे। अब आगू के भाग देखावव","आगू अउ पाछू अलग-अलग कार्ड के आय। फेर स्कैन करव"],
+en:["🪪 Scan Aadhaar","Stop scanning","📁 Take Aadhaar photo","Aadhaar number (last 4 digits are saved)","Hold the card inside the green outline","Getting ready…","Read ✓ Check against the card","Not fully read, fill from the card","Camera did not open","Scanner did not load, check internet"," (photo is sent to Claude)","QR read ✓ Now show the front","Front read ✓ Now show the back (QR)","1/2 Front: hold the card still (or tap the picture)","✓ Front done. Now turn the card over","Not clear. Move a bit closer and hold still","2/2 Back: keep the QR close and still","✓ Back done. Now show the front","Front and back are of different cards. Scan again"]};
 let stream=null,run=0,msg="",worker=null,loading=null;
 const inClaude=!!window.claude?.use;
 const tx=i=>T[lang][i];
@@ -388,6 +389,15 @@ function setDob(t){const m=/(\d\d)[\/-](\d\d)[\/-](\d{4})/.exec(t||"");if(!m)ret
  put("dob",`${m[1]}/${m[2]}/${m[3]}`);el("pf-y").value=Y;el("pf-m").value=M;el("pf-d").value=Math.max(0,D)}
 const setGender=g=>put("gender",{M:"Male",F:"Female",T:"Transgender"}[g]);
 function fill(num,name){setName(name);if(num)el("aadhaar").value=num.replace(/(\d{4})(?=\d)/g,"$1 ")}
+/* card par photo ki jagah: Aadhaar number ki position se naapi */
+function cutPhoto(src,words){
+ const q=(words||[]).filter(w=>/^\d{4}$/.test(w.text));let x,y,w,h;
+ for(let i=0;i+2<q.length;i++){const[a,,z]=q.slice(i,i+3),n=z.bbox.x1-a.bbox.x0;
+  if(n>src.width*.2&&Math.abs(a.bbox.y0-z.bbox.y0)<n*.05){w=n*.66;h=n*.8;x=a.bbox.x0-n*.71;y=(a.bbox.y0+a.bbox.y1)/2-n*1.1}}
+ if(!w){x=src.width*.09;y=src.height*.2;w=src.width*.24;h=src.height*.48}
+ const c=document.createElement("canvas");c.width=300;c.height=Math.round(300*h/w);
+ c.getContext("2d").drawImage(src,x,y,w,h,0,0,c.width,c.height);
+ el("ph-img").src=el("ph-save").href=c.toDataURL("image/jpeg",.92);el("ph").hidden=false}
 function front(text){
  const r=parse(text),L=text.split("\n").map(x=>x.trim());
  setDob(/(?:DOB|D0B|008)\D{0,6}(\d\d\/\d\d\/\d{4})/i.exec(text)?.[1]);
@@ -399,6 +409,14 @@ function front(text){
 
 /* Peeche ka QR: sabse bharosemand data, phone ke andar hi decode */
 async function decodeQR(t){
+ /* purana Aadhaar QR: seedha XML */
+ if(t.includes("PrintLetterBarcodeData")){
+  const e=new DOMParser().parseFromString(t.slice(t.indexOf("<")),"text/xml").querySelector("PrintLetterBarcodeData");
+  const a=k=>e.getAttribute(k)||"";
+  setName(a("name"));setDob(a("dob").replace(/^(\d{4})-(\d\d)-(\d\d)$/,"$3/$2/$1"));setGender(a("gender")[0]?.toUpperCase());
+  put("house",["house","street","loc","lm"].map(a).filter(Boolean).join(", "));put("village",a("vtc"));put("tehsil",a("subdist"));put("district",a("dist"));put("state",a("state"));
+  put("father",(a("co")||a("gname")).replace(/^[SDWC]\/O:?\s*/i,""));
+  return a("uid").slice(-4)}
  let h=BigInt(t).toString(16);if(h.length%2)h="0"+h;
  const bytes=Uint8Array.from(h.match(/../g),x=>parseInt(x,16));
  const raw=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
@@ -409,12 +427,13 @@ async function decodeQR(t){
  put("house",[house,street,loc,land].filter(Boolean).join(", "));put("village",vtc);put("tehsil",sub);put("district",district);put("state",state);
  put("father",(care||"").replace(/^[SDWC]\/O:?\s*/i,""));
  return ref.slice(0,4)}
+const isQR=t=>/^\d{500,}$/.test(t||"")||/PrintLetterBarcodeData/.test(t||"");
 let zx=null,det=null;
 async function readQR(c){
- try{if("BarcodeDetector"in window){det??=new BarcodeDetector({formats:["qr_code"]});const t=(await det.detect(c))[0]?.rawValue;if(/^\d{500,}$/.test(t||""))return t}}catch(e){}
+ try{if("BarcodeDetector"in window){det??=new BarcodeDetector({formats:["qr_code"]});const t=(await det.detect(c))[0]?.rawValue;if(isQR(t))return t}}catch(e){}
  if(inClaude)return"";
  try{zx??=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js";s.onload=ok;s.onerror=no;document.head.append(s)});await zx;
-  const t=(await ZXingWASM.readBarcodes(c.getContext("2d").getImageData(0,0,c.width,c.height),{formats:["QRCode"],tryHarder:true}))[0]?.text;return /^\d{500,}$/.test(t||"")?t:""}catch(e){zx=null;return""}}
+  const t=(await ZXingWASM.readBarcodes(c.getContext("2d").getImageData(0,0,c.width,c.height),{formats:["QRCode"],tryHarder:true}))[0]?.text;return isQR(t)?t:""}catch(e){zx=null;return""}}
 function stop(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;stage.hidden=true;words()}
 function finish(num,name){fill(num,name);stop();say(num&&name?6:7);navigator.vibrate?.(150)}
 
@@ -459,34 +478,61 @@ function sharpen(c){const x=c.getContext("2d"),im=x.getImageData(0,0,c.width,c.h
  const k=255/Math.max(1,hi-lo);for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=(p[i]-lo)*k;
  x.putImageData(im,0,0);return c}
 let tapped=false;stage.addEventListener("click",()=>tapped=true);
+const turn=(c,a)=>{const d=document.createElement("canvas");d.width=c.width;d.height=c.height;const x=d.getContext("2d");x.translate(c.width/2,c.height/2);x.rotate(a);x.drawImage(c,-c.width/2,-c.height/2);return d};
+/* aage ka hissa padho; ulta card ho to ghuma kar dobara; photo seedhi karke kaato */
+async function readFront(shot){
+ for(const flip of[0,Math.PI]){
+  const colour=flip?turn(shot,flip):shot;
+  const d=(await worker.recognize(sharpen(turn(colour,0)))).data,r=parse(d.text);
+  if(!r.num&&!r.name)continue;
+  front(d.text);await readHindi(colour,d.lines,r.name);
+  const q=(d.words||[]).filter(w=>/^\d{4}$/.test(w.text)),a=q.at(-3)?.bbox,z=q.at(-1)?.bbox;
+  const tilt=a&&z&&q.length>=3?Math.atan2(z.y0-a.y0,z.x0-a.x0):0;
+  if(Math.abs(tilt)>.03&&Math.abs(tilt)<.6){const level=turn(colour,-tilt),d2=(await worker.recognize(sharpen(turn(level,0)))).data;cutPhoto(level,d2.words)}
+  else cutPhoto(colour,d.words);
+  return r}
+ return{num:"",name:""}}
+/* Hindi naam: English naam ke theek upar wali line ko bada karke alag se padho */
+let hindi=null;
+async function readHindi(src,lines,name){
+ const l=(lines||[]).find(l=>name&&l.text.includes(name));if(!l)return;
+ const ws=l.words.filter(w=>name.split(" ").includes(w.text));if(!ws.length)return;
+ const x=ws[0].bbox.x0,W=ws.at(-1).bbox.x1-x,y=Math.min(...ws.map(w=>w.bbox.y0)),h=Math.max(...ws.map(w=>w.bbox.y1))-y;
+ const sw=Math.max(W*1.6,h*9)+h*.3,sh=h*1.7,c=document.createElement("canvas");c.height=100;c.width=Math.round(sw*60/sh)+40;
+ const g=c.getContext("2d");g.fillStyle="#ddd";g.fillRect(0,0,c.width,100);g.drawImage(src,x-h*.3,y-h*1.8,sw,sh,20,20,c.width-40,60);
+ if(!hindi){hindi=await Tesseract.createWorker("hin");await hindi.setParameters({tessedit_pageseg_mode:"7"})}
+ const n=name.split(" ").length,p=((await hindi.recognize(sharpen(c))).data.text.match(/[\u0900-\u0963]+/g)||[]).filter(t=>t.length>1).slice(0,n);
+ if(!p.length)return;const last=p.length>1?p.pop():"";el("pf-hfn").value=p.join(" ");el("pf-hln").value=last}
+/* dono hisse kisi bhi kram mein */
 async function live(mine){
- let step=1,tries=0,num="",moved=true,w=watch();tapped=false;say(13);v.play();
+ let num="",last4="",moved=true,w=watch(),since=Date.now();tapped=false;say(13);v.play();
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  while(mine===run){
   await wait(200);
   if(mine!==run||!v.videoWidth)continue;
+  if(Date.now()-since>90000){stop();say(7);return}
   const m=w(grab(v,v.videoWidth,v.videoHeight,true,320));
   if(m.moved)moved=true;
   if(!tapped&&!(m.ready&&moved))continue;
   tapped=false;v.pause();say(5);navigator.vibrate?.(60);
-  const shot=grab(v,v.videoWidth,v.videoHeight,true,2000);
+  const shot=grab(v,v.videoWidth,v.videoHeight,false,2000);
+  let next=15;
   try{
-   if(step===1){
-    let r;
-    if(inClaude)r=await viaClaude(shot);
-    else r=front((await worker.recognize(sharpen(shot))).data.text);
-    if(mine!==run)return;
-    if(r.num)num=r.num;fill(r.num,r.name);
-    if((num&&el("pf-fn").value)||++tries>=3){step=2;tries=0;moved=false;say(14);navigator.vibrate?.([100,80,100])}
-    else say(15);
-   }else{
-    const q=await readQR(shot);if(mine!==run)return;
-    if(q){const last4=await decodeQR(q);if(num&&!num.endsWith(last4)){el("aadhaar").value="";num=""}
-     finish(num,"");return}
-    if(++tries>=6){stop();say(7);return}
-    say(16)}
+   const q=last4?"":await readQR(shot);if(mine!==run)return;
+   if(q){last4=await decodeQR(q);next=17}
+   else if(!num){
+    const r=inClaude?await viaClaude(shot):await readFront(shot);if(mine!==run)return;
+    if(inClaude&&(r.num||r.name))cutPhoto(shot);
+    fill(r.num,r.name);
+    if(r.num){num=r.num;next=14}}
+   else next=16;
+   if(num&&last4){
+    if(!num.endsWith(last4)){document.querySelectorAll("#name,#aadhaar,[id^=pf-]").forEach(e=>e.value="");el("ph").hidden=true;stop();say(18);return}
+    finish(num,"");return}
   }catch(e){if(mine===run){stop();say(7)}return}
-  await wait(step===2&&!moved?1500:700);
+  say(next);
+  if(next===14||next===17){navigator.vibrate?.([100,80,100]);moved=false;since=Date.now()}
+  await wait(900);
   if(mine!==run)return;
   v.play();w=watch()}}
 
@@ -494,7 +540,7 @@ btn.onclick=async()=>{
  if(stream){stop();say("");return}
  el("rc")?.click();el("stop").click();
  if(!el("scanv").hidden)el("scan").click();
- stop();const mine=run;el("aadhaar").value="";document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");say(5);
+ stop();const mine=run;el("aadhaar").value="";el("ph").hidden=true;document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");say(5);
  try{if(!inClaude)await engine()}catch(e){say(9);return}
  if(mine!==run)return;
  try{const got=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:3840},height:{ideal:2160},advanced:[{focusMode:"continuous"}]}});
@@ -506,7 +552,7 @@ el("ad-file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)ret
  i.onload=async()=>{URL.revokeObjectURL(i.src);say(5);
   try{const c=grab(i,i.naturalWidth,i.naturalHeight,false);
    const q=await readQR(c);if(q){await decodeQR(q);if(mine===run)say(6);return}
-   let r;if(inClaude)r=await viaClaude(c);else{await engine();r=front((await worker.recognize(c)).data.text)}
+   let r;if(inClaude)r=await viaClaude(c);else{await engine();const d=(await worker.recognize(c)).data;r=front(d.text);await readHindi(c,d.lines,r.name);cutPhoto(c,d.words)}
    if(mine===run)finish(r.num,r.name)}catch(x){if(mine===run)say(7)}};
  i.src=URL.createObjectURL(f)};
 for(const id of["scan","start","r1","save"])el(id)?.addEventListener("click",()=>{if(stream||msg!==""){stop();say("")}});
