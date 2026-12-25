@@ -131,6 +131,9 @@ $("save").onclick=()=>{
  const name=$("name").value.trim(),s=+$("v0").value,d=+$("v1").value,p=$("v2").value.trim();
  if(!name){$("msg").textContent=t("needName");return}
  if(!(s>=70&&s<=250&&d>=40&&d<=150&&s>d)||(p&&!(+p>=30&&+p<=220))){$("msg").textContent=t("bad");return}
+ const ad=$("aadhaar");
+ if(ad.dataset.check){delete ad.dataset.check;$("msg").textContent={hi:"QR नहीं पढ़ा गया। नाम, जन्म तारीख और पता कार्ड से मिलाएँ, फिर दोबारा सहेजें दबाएँ",en:"QR not read. Check name, DOB and address against the card, then press Save again",cg:"QR नइ पढ़े गिस। नाम, जनम तारीख अउ पता कार्ड ले मिलावव, तेकर बाद फेर सहेजव दबावव"}[lang];return}
+ delete ad.dataset.qr;
  const n=new Date(),two=x=>String(x).padStart(2,"0");
  records.push([`${two(n.getDate())}-${two(n.getMonth()+1)}-${n.getFullYear()}`,`${two(n.getHours())}:${two(n.getMinutes())}`,name,s,d,p,rr.value,rr.child?"Child":"Adult",maskAadhaar($("aadhaar").value),Object.fromEntries([...document.querySelectorAll("[id^=pf-]")].map(e=>[e.id.slice(3),e.value.trim()]))]);document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");
  let ok=true;try{localStorage.setItem("jss-bp",JSON.stringify(records))}catch(e){ok=false}
@@ -425,13 +428,13 @@ async function readQR(c){
  try{zx??=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js";s.onload=ok;s.onerror=no;document.head.append(s)});await zx;
   const t=(await ZXingWASM.readBarcodes(c.getContext("2d").getImageData(0,0,c.width,c.height),{formats:["QRCode"],tryHarder:true}))[0]?.text;return isQR(t)?t:""}catch(e){zx=null;return""}}
 function stop(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;stage.hidden=true;words()}
-function finish(num,name){fill(num,name);stop();say(num&&name?6:7);navigator.vibrate?.(150)}
+function finish(num,name,ok){fill(num,name);stop();say(ok?6:7);navigator.vibrate?.(150)}
 
 /* OCR phone ke andar hi (Tesseract.js) */
 function engine(){
  return loading??=new Promise((ok,no)=>{const s=document.createElement("script");
   s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=ok;s.onerror=no;document.head.append(s)})
- .then(()=>Tesseract.createWorker("eng")).then(w=>worker=w)
+ .then(()=>Tesseract.createWorker("eng")).then(async w=>{await w.setParameters({tessedit_pageseg_mode:"3"});worker=w})
  .catch(e=>{loading=null;throw e})}
 /* sirf wahi hissa jo screen par dikh raha hai */
 function grab(src,W,H,crop,out=1280){
@@ -440,11 +443,11 @@ function grab(src,W,H,crop,out=1280){
  c.getContext("2d").drawImage(src,(W-w)/2,(H-h)/2,w,h,0,0,c.width,c.height);return c}
 async function viaClaude(c){
  await ready;if(!sample)throw 0;
- const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.9));
- const r=await sample.json('This is a photo for a patient record. If it shows an Aadhaar card, reply only with JSON {"name":"name in English as printed","number":"12 digits","hindiFirst":"","hindiLast":"","dob":"DD/MM/YYYY","gender":"M, F or T"}. Use "" for anything not clearly readable; never guess.',{images:blob,cache:false});
- put("hfn",r?.hindiFirst);put("hln",r?.hindiLast);setDob(r?.dob);setGender(r?.gender);
- const n=String(r?.number||"").replace(/\D/g,"");
- return{num:valid(n)?n:"",name:String(r?.name||"")}}
+ const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.92));
+ const r=await sample.json('This is a photo for a patient record. It may show the front or the back of an Aadhaar card. Reply only with JSON {"name":"name in English as printed","number":"12 digits, not the VID","hindiFirst":"","hindiLast":"","dob":"DD/MM/YYYY","gender":"M, F or T","father":"name after S/O, D/O, W/O or C/O","house":"house no, ward, street, locality","village":"","tehsil":"","district":"","state":""}. Use "" for anything not printed or not clearly readable; never guess.',{images:blob,cache:false});
+ const n=String(r?.number||"").replace(/\D/g,""),o={num:valid(n)?n:""};
+ for(const k of["name","dob","gender",...ADDR])o[k]=String(r?.[k]||"");
+ o.hfn=String(r?.hindiFirst||"");o.hln=String(r?.hindiLast||"");return o}
 
 /* card sthir aur saaf hai? (sirf Claude wale mode ke liye) */
 function steady(){let prev=null,count=0;return c=>{
@@ -469,8 +472,6 @@ function sharpen(c){const x=c.getContext("2d"),im=x.getImageData(0,0,c.width,c.h
  x.putImageData(im,0,0);return c}
 let tapped=false;stage.addEventListener("click",()=>tapped=true);
 const turn=(c,a)=>{const d=document.createElement("canvas");d.width=c.width;d.height=c.height;const x=d.getContext("2d");x.translate(c.width/2,c.height/2);x.rotate(a);x.drawImage(c,-c.width/2,-c.height/2);return d};
-/* aage ka hissa padho; ulta card ho to ghuma kar dobara; photo seedhi karke kaato */
-let fails=0;
 /* 6 frames mein se sabse tez (kam hilne wala) chuno */
 async function sharpest(){let best=null,top=-1;
  for(let n=0;n<6;n++){const c=grab(v,v.videoWidth,v.videoHeight,true,320),p=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
@@ -478,33 +479,88 @@ async function sharpest(){let best=null,top=-1;
   if(e>top){top=e;best=grab(v,v.videoWidth,v.videoHeight,false,v.videoWidth)}
   await new Promise(r=>setTimeout(r,70))}
  return best}
-/* number na mile to usi photo ko doosre size par padho */
-async function moreSizes(src,r){
- for(const w of[1700,2100,1100]){if(r.num)break;
-  const n=parse((await worker.recognize(sharpen(grab(src,src.width,src.height,true,w)))).data.text).num;if(n)r.num=n}
- return r}
-async function readFront(shot){
- for(const flip of(++fails>1?[0,Math.PI]:[0])){
-  const colour=flip?turn(shot,flip):shot;
-  const d=(await worker.recognize(sharpen(turn(colour,0)))).data,r=parse(d.text);
-  if(!r.num&&!r.name)continue;
-  fails=0;front(d.text);await readHindi(colour,d.lines,r.name);
-  return r}
- return{num:"",name:""}}
+const ADDR=["father","house","village","tehsil","district","state"];
+const STATES="Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal Pradesh|Jharkhand|Karnataka|Kerala|Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|Uttarakhand|West Bengal|Delhi|Jammu and Kashmir|Ladakh|Puducherry|Chandigarh".split("|");
+/* peeche ka English pata: "Address:" se PIN code tak */
+function parseAddress(text){
+ const i=text.search(/Add?ress\s*[:;.]/i);if(i<0)return{};
+ let a=text.slice(i).replace(/^\S+\s*[:;.]/,"").replace(/\s*\n\s*/g," ");
+ const pin=/(?<!\d)\d{6}(?!\d)/.exec(a);if(!pin)return{};
+ a=a.slice(0,pin.index).replace(/[\s,–-]+$/,"");
+ const o={},house=[];let po="";
+ for(let p of a.split(",").map(x=>x.trim().replace(/^[|_~.\s]+|[|_~\s]+$/g,"")).filter(Boolean)){
+  let m;
+  if(m=/^(?:[SDWC]\s*\/\s*[O0]|S[O0]N OF|DAUGHTER OF|WIFE OF)\s*[:.]?\s*(.+)/i.exec(p))o.father=m[1];
+  else if(m=/^(?:DIST(?:RICT)?|Jila|Zila)\b\s*[:.–-]*\s*(.+)/i.exec(p))o.district=m[1];
+  else if(m=/^(?:Sub ?District|Tah?sil|Tehsil|Taluka?)\b\s*[:.–-]*\s*(.+)/i.exec(p))o.tehsil=m[1];
+  else if(m=/^(?:Gram(?!\s*Panchayat)(?:\s*\/\s*Post)?|Village|VTC)\b\s*[:.–-]*\s*(.+)/i.exec(p))o.village=m[1];
+  else if(m=/^(?:P\.?O\b|Post\b)\s*[:.–-]*\s*(.+)/i.exec(p))po=m[1];
+  else{const st=STATES.find(x=>p.toLowerCase().startsWith(x.toLowerCase()));if(st)o.state=st;else house.push(p)}}
+ /* post office se milta naam hi gaon hai */
+ if(!o.village){const k=house.findIndex(x=>x.toLowerCase()===po.toLowerCase());o.village=k>=0?house.splice(k,1)[0]:po}
+ if(!o.district&&house.length>1)o.district=house.pop();
+ o.house=house.join(", ");return o}
+
+function parseCard(text){
+ const r=parse(text),o={num:r.num,...parseAddress(text)};
+ const dob=/(?:DOB|D0B|Birth)\D{0,8}?(\d\d\/\d\d\/\d{4})/i.exec(text)?.[1]||"";
+ /* naam sirf aage wale hisse se */
+ if(dob){const[dd,mm]=dob.split("/").map(Number);if(dd>=1&&dd<=31&&mm>=1&&mm<=12)o.dob=dob;o.name=r.name;o.gender=/\bFEMALE\b/i.test(text)?"F":/\bMALE\b/i.test(text)?"M":""}
+ return o}
+const complete=o=>o.num&&((o.name&&o.dob&&o.gender)||(o.house&&o.district&&o.state));
+
+/* alag alag size par padho; pehli baar mila hua data rakho, poora hote hi ruko */
+async function readCard(src){
+ const got={};let tried=0;
+ /* bada number kabhi chhoot jata hai: "sparse text" mode se sirf number dhoondo */
+ const findNum=async()=>{await worker.setParameters({tessedit_pageseg_mode:"11"});
+  try{for(const w of[1300,1650,2100]){const n=parse((await worker.recognize(grab(src,src.width,src.height,false,w))).data.text).num;if(n){got.num=n;break}}}
+  finally{await worker.setParameters({tessedit_pageseg_mode:"3"})}};
+ for(const[w,plain,flip]of[[1650,true,0],[1300,true,0],[1650,true,-.052],[1650,true,.052],[2100,false,0],[1650,false,0],[1650,true,Math.PI]]){
+  if(flip===Math.PI&&(got.num||got.name||got.house))break;
+  let c=grab(src,src.width,src.height,false,w);if(flip)c=turn(c,flip);if(!plain)sharpen(c);
+  const d=(await worker.recognize(c,{},{blocks:true})).data,o=parseCard(d.text);
+  for(const k in o)if(o[k]&&!got[k])got[k]=o[k];
+  if(o.name&&!got.hfn){const lines=d.lines||(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines));
+   Object.assign(got,await readHindi(c,lines,o.name))}
+  if(tried===0&&!got.num&&(got.name||got.house))await findNum();
+  if(complete(got)&&(!got.name||got.hfn))break;
+  if(++tried>=5&&got.num&&(got.name||got.house))break}
+ if(!got.num)await findNum();
+ return got}
+
+/* padha hua data form mein bharo; dusre card ka number ho to pehle form khali */
+function apply(o){
+ const old=el("aadhaar").value.replace(/\D/g,"");
+ if(o.num&&old&&old!==o.num)clearPatient();
+ fill(o.num,o.name);
+ put("hfn",o.hfn);put("hln",o.hln);setDob(o.dob);setGender(o.gender);
+ for(const k of ADDR)put(k,o[k])}
+const clearPatient=()=>{resetMark();document.querySelectorAll("#name,#aadhaar,[id^=pf-]").forEach(e=>e.value="")};
+/* QR nahi mila to OCR data ko save se pehle card se milana zaroori */
+function mark(qr){const a=el("aadhaar");if(qr){a.dataset.qr="1";delete a.dataset.check}else if(!a.dataset.qr)a.dataset.check="1"}
+function resetMark(){const a=el("aadhaar");delete a.dataset.qr;delete a.dataset.check}
+
 /* Hindi naam: English naam ke theek upar wali line ko bada karke alag se padho */
 let hindi=null;
 async function readHindi(src,lines,name){
- const l=(lines||[]).find(l=>name&&l.text.includes(name));if(!l)return;
- const ws=l.words.filter(w=>name.split(" ").includes(w.text));if(!ws.length)return;
+ const parts=name.split(" "),HCROP=[[1.55,1.45,60],[1.5,1.35,90],[1.7,1.6,70]];
+ const l=(lines||[]).find(l=>name&&l.text.includes(name));if(!l)return{};
+ const ws=l.words.filter(w=>parts.includes(w.text));if(!ws.length)return{};
  const x=ws[0].bbox.x0,W=ws.at(-1).bbox.x1-x,y=Math.min(...ws.map(w=>w.bbox.y0)),h=Math.max(...ws.map(w=>w.bbox.y1))-y;
- const sw=Math.max(W*1.6,h*9)+h*.3,sh=h*1.7,c=document.createElement("canvas");c.height=100;c.width=Math.round(sw*60/sh)+40;
- const g=c.getContext("2d");g.fillStyle="#ddd";g.fillRect(0,0,c.width,100);g.drawImage(src,x-h*.3,y-h*1.8,sw,sh,20,20,c.width-40,60);
  if(!hindi){hindi=await Tesseract.createWorker("hin");await hindi.setParameters({tessedit_pageseg_mode:"7"})}
- const n=name.split(" ").length,p=((await hindi.recognize(sharpen(c))).data.text.match(/[\u0900-\u0963]+/g)||[]).filter(t=>t.length>1).slice(0,n);
- if(!p.length)return;const last=p.length>1?p.pop():"";el("pf-hfn").value=p.join(" ");el("pf-hln").value=last}
+ let best=null;
+ for(const[up,hh,H]of HCROP){
+  const sw=Math.max(W*1.25,h*6),sh=h*hh,c=document.createElement("canvas");c.height=H+40;c.width=Math.round(sw*H/sh)+40;
+  const g=c.getContext("2d");g.fillStyle="#ddd";g.fillRect(0,0,c.width,c.height);g.drawImage(src,x-h*.3,y-h*up,sw,sh,20,20,c.width-40,H);
+  const d=(await hindi.recognize(c)).data,p=(d.text.match(/[\u0900-\u0963]+/g)||[]).filter(t=>t.length>1);
+  if(p.length===parts.length&&p.every(t=>/^[\u0904-\u0939\u0958-\u0961]/.test(t))){const score=d.confidence||0;if(!best||score>best.score)best={p,score}}}
+ /* shabd ginti English naam se na mile to khali chhodo */
+ if(!best)return{};
+ const hln=best.p.length>1?best.p.pop():"";return{hfn:best.p.join(" "),hln}}
 /* dono hisse kisi bhi kram mein */
 async function live(mine){
- let num="",last4="",moved=true,w=watch(),since=Date.now();tapped=false;fails=0;say(13);v.play();
+ let front=false,back=false,num="",last4="",moved=true,w=watch(),since=Date.now();tapped=false;say(13);v.play();
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  while(mine===run){
   await wait(200);
@@ -514,19 +570,21 @@ async function live(mine){
   if(m.moved)moved=true;
   if(!tapped&&!(m.ready&&moved))continue;
   tapped=false;say(5);const full=await sharpest();if(mine!==run)return;v.pause();navigator.vibrate?.(60);
-  const shot=grab(full,full.width,full.height,!fails,fails?1600:1300);
+  const shot=grab(full,full.width,full.height,true,Math.min(2100,full.width));
   let next=15;
   try{
-   const q=last4?"":await readQR(grab(v,v.videoWidth,v.videoHeight,true,1920));if(mine!==run)return;
-   if(q){last4=await decodeQR(q);next=17}
-   else if(!num){
-    const r=inClaude?await viaClaude(shot):await readFront(shot);if(!inClaude&&r.name&&!r.num)await moreSizes(full,r);if(mine!==run)return;
-    fill(r.num,r.name);
-    if(r.num){num=r.num;next=14}}
-   else next=16;
-   if(num&&last4){
-    if(!num.endsWith(last4)){document.querySelectorAll("#name,#aadhaar,[id^=pf-]").forEach(e=>e.value="");stop();say(18);return}
-    finish(num,"");return}
+   const q=await readQR(grab(full,full.width,full.height,true,1920));
+   const qr=q?await decodeQR(q):"";if(mine!==run)return;
+   const o=inClaude?await viaClaude(shot):await readCard(shot);if(mine!==run)return;
+   const isFront=!!(o.name&&o.dob),isBack=!!(o.house||o.district||o.father);
+   const seen=o.num||"",tail=seen.slice(-4)||qr;
+   if((num&&tail&&!num.endsWith(tail))||(last4&&tail&&last4!==tail)){clearPatient();stop();say(18);return}
+   apply(o);mark(!!(q&&await decodeQR(q)));
+   if(seen)num=seen;if(tail)last4=tail;
+   const newFront=isFront&&!front,newBack=(isBack||(qr&&!isFront))&&!back;
+   front||=isFront;back||=isBack||!!qr;
+   if(front&&back&&num){finish("","",true);return}
+   if(newFront)next=14;else if(newBack)next=17;else if(front)next=16;
   }catch(e){if(mine===run){stop();say(7)}return}
   say(next);
   if(next===14||next===17){navigator.vibrate?.([100,80,100]);moved=false;since=Date.now()}
@@ -548,10 +606,12 @@ btn.onclick=async()=>{
 
 el("ad-file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;stop();const mine=run,i=new Image();
  i.onload=async()=>{URL.revokeObjectURL(i.src);say(5);
-  try{const c=grab(i,i.naturalWidth,i.naturalHeight,false);
-   const q=await readQR(c);if(q){await decodeQR(q);if(mine===run)say(6);return}
-   let r;if(inClaude)r=await viaClaude(c);else{await engine();const d=(await worker.recognize(c)).data;r=front(d.text);await readHindi(c,d.lines,r.name);}
-   if(mine===run)finish(r.num,r.name)}catch(x){if(mine===run)say(7)}};
+  try{const c=grab(i,i.naturalWidth,i.naturalHeight,false,Math.min(2400,i.naturalWidth));
+   const q=await readQR(c);let o;
+   if(inClaude)o=await viaClaude(c);else{await engine();o=await readCard(c)}
+   if(mine!==run)return;
+   apply(o);mark(!!(q&&await decodeQR(q)));
+   finish("","",!!(q||complete(o)))}catch(x){if(mine===run)say(7)}};
  i.src=URL.createObjectURL(f)};
 for(const id of["scan","start","r1","save"])el(id)?.addEventListener("click",()=>{if(stream||msg!==""){stop();say("")}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&stream){stop();say("")}});
