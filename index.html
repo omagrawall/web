@@ -145,8 +145,9 @@ $("csv").onclick=async()=>{
  $("out").hidden=false;$("out").value=data;$("out").select();
 };
 paint();
-try{$("name").value=sessionStorage.getItem("jss-name")||""}catch(e){}
-$("name").oninput=()=>{try{sessionStorage.setItem("jss-name",$("name").value)}catch(e){}};
+try{sessionStorage.removeItem("jss-name")}catch(e){}
+/* refresh par patient ki jaankari khali */
+window.addEventListener("pageshow",()=>setTimeout(()=>document.querySelectorAll("#name,#aadhaar,#v0,#v1,#v2,[id^=pf-]").forEach(e=>e.value=""),0));
 </script>
 
 <script>
