@@ -14,7 +14,7 @@ h2{margin:0;font-size:17px;color:var(--navy)}
 button{min-height:50px}button,.btn{font:600 17px inherit;font-family:inherit;padding:12px;border-radius:10px;border:2px solid var(--blue);background:var(--card);color:var(--navy);text-align:center;cursor:pointer}
 button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .main{background:var(--navy);border-color:var(--navy);color:#fff;font-size:19px}
-.row input:focus,#name:focus,#aadhaar:focus{border-color:var(--blue);outline:none}
+.row input:focus,#name:focus{border-color:var(--blue);outline:none}
 #video,#shot{width:100%;max-height:60vh;object-fit:contain;background:#111;border-radius:10px}#state{margin:0;text-align:center;font-weight:700;color:var(--navy)}#state.ok{color:var(--green)}
 .save{background:var(--green);border-color:var(--green);color:#fff;font-size:20px}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -34,22 +34,11 @@ textarea{width:100%;box-sizing:border-box;height:90px}
 <section><h2 data-t="name"></h2><input id="name" maxlength="60" autocomplete="off">
 <button id="scan" type="button" style="font-size:1.1rem">▮▯▮ 📷 Scan ID</button>
 <video id="scanv" muted playsinline hidden style="width:100%;max-height:40vh;object-fit:cover;border-radius:12px"></video><p id="scanmsg" role="status"></p>
-<label for="aadhaar" id="albl" style="text-align:left;font-weight:700;margin-top:6px"></label>
-<input id="aadhaar" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="XXXX XXXX XXXX">
-<div class="two">
-<button id="acambtn" type="button"></button>
-<label class="btn" for="afile" id="afilelbl" style="display:flex;align-items:center;justify-content:center"></label>
-</div>
-<input type="file" id="afile" accept="image/*" capture="environment" hidden>
-<div id="astage" hidden style="position:relative;overflow:hidden;border-radius:12px;background:#111;aspect-ratio:16/10">
-<video id="avideo" muted playsinline style="display:block;width:100%;height:100%;object-fit:cover"></video>
-<div style="position:absolute;left:5%;top:10%;width:90%;height:80%;box-sizing:border-box;border:3px dashed #39ff88;border-radius:10px;pointer-events:none"></div>
-</div>
-<div class="two" id="actrl" hidden>
-<button class="save" id="aread" type="button"></button>
-<button id="astop" type="button"></button>
-</div>
-<p id="amsg" role="status" style="margin:0;font-weight:700;text-align:center;color:var(--navy)"></p></section>
+<button id="ad-btn" type="button"></button>
+<div id="ad-stage" hidden style="position:relative;aspect-ratio:1.586;background:#111;border-radius:12px;overflow:hidden"><video id="ad-v" muted playsinline style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;inset:4%;border:3px dashed #39ff88;border-radius:12px"></div></div>
+<p id="ad-msg" role="status" style="margin:0;text-align:center;font-weight:700"></p>
+<label class="btn" for="ad-file" id="ad-pick"></label><input type="file" id="ad-file" accept="image/*" capture="environment" hidden>
+<input id="aadhaar" inputmode="numeric" maxlength="14" autocomplete="off"><div class="two"><label style="text-align:left">मरीज़ का नाम<input id="pf-hfn" autocomplete="off"></label><label style="text-align:left">मरीज़ का उपनाम<input id="pf-hln" autocomplete="off"></label><label style="text-align:left">First Name<input id="pf-fn" autocomplete="off"></label><label style="text-align:left">Last Name<input id="pf-ln" autocomplete="off"></label><label style="text-align:left">Gender<input id="pf-gender" autocomplete="off"></label><label style="text-align:left">Age: Years<input id="pf-y" autocomplete="off"></label><label style="text-align:left">Months<input id="pf-m" autocomplete="off"></label><label style="text-align:left">Days<input id="pf-d" autocomplete="off"></label><label style="text-align:left">Date of Birth<input id="pf-dob" autocomplete="off"></label><label style="text-align:left">House No., Street<input id="pf-house" autocomplete="off"></label><label style="text-align:left">Gram Panchayat<input id="pf-gp" autocomplete="off"></label><label style="text-align:left">Village<input id="pf-village" autocomplete="off"></label><label style="text-align:left">Tehsil<input id="pf-tehsil" autocomplete="off"></label><label style="text-align:left">District<input id="pf-district" autocomplete="off"></label><label style="text-align:left">State<input id="pf-state" autocomplete="off"></label><label style="text-align:left">Father's/Husband's Name<input id="pf-father" autocomplete="off"></label></div></section>
 <section><h2 data-t="photo"></h2>
 <button class="main" id="start" data-t="open"></button>
 <div id="editor" hidden style="display:grid;gap:10px">
@@ -76,6 +65,8 @@ cg:["अपन नाम लिखव", "BP मशीन के रीडिं�
 hi:["अपना नाम लिखें", "BP मशीन की रीडिंग", "📷 या फोटो खींचें", "मशीन की पूरी स्क्रीन कैमरे में लाएँ, फिर बटन दबाएँ। फोटो पढ़ने के लिए Claude को भेजी जाती है।", "नाड़ी", "फोटो घुमाएँ", "मशीन से मिलाकर देखें", "सहेजें", "सहेजे रिकॉर्ड", "रिकॉर्ड फ़ाइल निकालें", "रिकॉर्ड सिर्फ़ इसी फोन में रहते हैं।", "पहले नाम लिखें", "अंक सही नहीं हैं, मशीन से देखकर लिखें", "रिकॉर्ड सहेज लिया गया", "पढ़ा नहीं जा सका। फिर कोशिश करें या खुद लिखें", "अभी कोई रिकॉर्ड नहीं", "इस फोन में सहेजा नहीं जा सका। रिकॉर्ड फ़ाइल अभी निकाल लें", "📷 लाइव कैमरा खोलें", "कैमरा बंद करें", "पढ़ा जा रहा है… थोड़ा रुकें", "पढ़ लिया ✓ मशीन से मिलाएँ", "कैमरा नहीं खुला। अनुमति दें, या फोटो खींचें", "📸 रीडिंग पढ़ें", "ध्यान दें: स्क्रीन पर पुरानी (M/AVG) रीडिंग दिख रही है, नया नाप नहीं", "यहाँ अपने आप नहीं पढ़ सकता। अंक खुद लिखें"],
 en:["Enter your name", "BP monitor reading", "📷 Or take a photo", "Fit the whole monitor screen in view, then press the button. The photo is sent to Claude to be read.", "Pulse", "Rotate photo", "Check against the monitor", "Save", "Saved records", "Get records file", "Records stay only on this phone.", "Enter a name first", "Numbers look wrong, copy them from the monitor", "Record saved", "Could not read it. Try again or type the numbers", "No records yet", "This phone could not store it. Get the records file now", "📷 Open live camera", "Close camera", "Reading… please wait", "Got it ✓ Check against the monitor", "Camera did not open. Allow it, or take a photo", "📸 Read the values", "Careful: the screen shows a stored (M/AVG) reading, not a new one", "Automatic reading is not available here. Type the numbers"]};
 const $=id=>document.getElementById(id);
+/* Poora Aadhaar kabhi save nahi hota, sirf aakhri 4 ank */
+const maskAadhaar=v=>{const d=v.replace(/\D/g,"");return d.length>=4?"XXXX-XXXX-"+d.slice(-4):""};
 let lang="hi",records=[];
 try{records=JSON.parse(localStorage.getItem("jss-bp")||"[]")}catch(e){}
 const t=k=>L[lang][KEYS.indexOf(k)];
@@ -83,7 +74,7 @@ function paint(){
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
  document.querySelectorAll("[data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
  const list=$("list");list.textContent="";
- for(const r of records.slice(-8).reverse()){const d=document.createElement("div");const m=window.maskAadhaar?window.maskAadhaar(r[8]):"";d.textContent=`${r[0]} ${r[1]} · ${r[2]}${m?" · ID "+m:""} · ${r[3]}/${r[4]} · ${r[5]||"--"}${r[6]?" · RR "+r[6]:""}`;list.append(d)}
+ for(const r of records.slice(-8).reverse()){const d=document.createElement("div");d.textContent=`${r[0]} ${r[1]} · ${r[2]} · ${r[3]}/${r[4]} · ${r[5]||"--"}${r[6]?" · RR "+r[6]:""}${r[8]?" · "+r[8]:""}`;list.append(d)}
  if(!records.length)list.textContent=t("none");
 }
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("jss-lang",lang)}catch(e){}$("msg").textContent="";paint()});
@@ -140,15 +131,12 @@ $("save").onclick=()=>{
  const name=$("name").value.trim(),s=+$("v0").value,d=+$("v1").value,p=$("v2").value.trim();
  if(!name){$("msg").textContent=t("needName");return}
  if(!(s>=70&&s<=250&&d>=40&&d<=150&&s>d)||(p&&!(+p>=30&&+p<=220))){$("msg").textContent=t("bad");return}
- const aRaw=$("aadhaar").value.replace(/\D/g,"");
- if(aRaw&&window.verhoeffOk&&!window.verhoeffOk(aRaw)){$("msg").textContent=window.aadhaarBadMsg();return}
- const aSave=window.formatAadhaarForSave?window.formatAadhaarForSave(aRaw):"";
  const n=new Date(),two=x=>String(x).padStart(2,"0");
- records.push([`${two(n.getDate())}-${two(n.getMonth()+1)}-${n.getFullYear()}`,`${two(n.getHours())}:${two(n.getMinutes())}`,name,s,d,p,rr.value,rr.child?"Child":"Adult",aSave]);
+ records.push([`${two(n.getDate())}-${two(n.getMonth()+1)}-${n.getFullYear()}`,`${two(n.getHours())}:${two(n.getMinutes())}`,name,s,d,p,rr.value,rr.child?"Child":"Adult",maskAadhaar($("aadhaar").value),Object.fromEntries([...document.querySelectorAll("[id^=pf-]")].map(e=>[e.id.slice(3),e.value.trim()]))]);document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");
  let ok=true;try{localStorage.setItem("jss-bp",JSON.stringify(records))}catch(e){ok=false}
- rr.child=false;rr.clear();for(const id of["name","aadhaar","v0","v1","v2"])$(id).value="";try{sessionStorage.removeItem("jss-name")}catch(e){}window.clearAadhaarUI?.();closeView();$("msg").textContent=t(ok?"saved":"notStored");paint();
+ rr.child=false;rr.clear();for(const id of["name","aadhaar","v0","v1","v2"])$(id).value="";try{sessionStorage.removeItem("jss-name")}catch(e){}closeView();$("msg").textContent=t(ok?"saved":"notStored");paint();
 };
-const csvText=()=>"\ufeffDate,Time,Name,SYS,DIA,Pulse,RR,Age group,Aadhaar\n"+records.map(r=>Array.from({length:9},(_,i)=>r[i]??"").map(v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(",")).join("\n");
+const csvText=()=>"\ufeffDate,Time,Name,SYS,DIA,Pulse,RR,Age group,Aadhaar,मरीज़ का नाम,मरीज़ का उपनाम,First Name,Last Name,Gender,Age: Years,Months,Days,Date of Birth,\"House No., Street\",Gram Panchayat,Village,Tehsil,District,State,Father's/Husband's Name\n"+records.map(r=>[...Array.from({length:9},(_,i)=>r[i]??""),...["hfn", "hln", "fn", "ln", "gender", "y", "m", "d", "dob", "house", "gp", "village", "tehsil", "district", "state", "father"].map(k=>r[9]?.[k]??"")].map(v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(",")).join("\n");
 let downloads=null;
 window.claude?.use?.("downloads").then(d=>downloads=d);
 $("csv").onclick=async()=>{
@@ -359,384 +347,196 @@ label();
 })();
 </script>
 
-<script id="aadhaar-ocr">
-/* Aadhaar OCR: name + 12-digit ID (Claude mode: sample.json | Standalone browser: Tesseract.js on-device) */
+<script>
+/* Aadhaar: card frame mein aate hi apne aap scan */
 (()=>{
-  /* Privacy toggle: true karein to localStorage/CSV mein sirf last 4 digits masked save honge */
-  const STORE_MASKED_ONLY = false;
+const el=id=>document.getElementById(id),v=el("ad-v"),stage=el("ad-stage"),btn=el("ad-btn");
+const T={hi:["🪪 आधार स्कैन करें","स्कैन बंद करें","📁 आधार की फोटो लें","आधार नंबर (आखिरी 4 अंक सेव होंगे)","कार्ड को हरे निशान के अंदर रखें","तैयार हो रहा है…","पढ़ लिया ✓ कार्ड से मिलाएँ","पूरा नहीं पढ़ा, कार्ड से देखकर भरें","कैमरा नहीं खुला","स्कैनर लोड नहीं हुआ, इंटरनेट देखें"," (फोटो Claude को भेजी जाएगी)","QR पढ़ लिया ✓ अब आगे का हिस्सा दिखाएँ","आगे का पढ़ लिया ✓ अब पीछे (QR) दिखाएँ"],
+cg:["🪪 आधार स्कैन करव","स्कैन बंद करव","📁 आधार के फोटो खींचव","आधार नंबर (आखरी 4 अंक सेव होही)","कार्ड ला हरियर निशान के भीतर रखव","तियार होवत हे…","पढ़ लेहे गे ✓ कार्ड ले मिलावव","पूरा नइ पढ़िस, कार्ड देख के भरव","कैमरा नइ खुलिस","स्कैनर लोड नइ होइस, इंटरनेट देखव"," (फोटो Claude ला भेजे जाही)","QR पढ़ लेहे गे ✓ अब आगू के भाग देखावव","आगू के पढ़ लेहे गे ✓ अब पाछू (QR) देखावव"],
+en:["🪪 Scan Aadhaar","Stop scanning","📁 Take Aadhaar photo","Aadhaar number (last 4 digits are saved)","Hold the card inside the green outline","Getting ready…","Read ✓ Check against the card","Not fully read, fill from the card","Camera did not open","Scanner did not load, check internet"," (photo is sent to Claude)","QR read ✓ Now show the front","Front read ✓ Now show the back (QR)"]};
+let stream=null,run=0,msg="",worker=null,loading=null;
+const inClaude=!!window.claude?.use;
+const tx=i=>T[lang][i];
+const say=i=>{msg=i;el("ad-msg").textContent=i===""?"":tx(i)+(inClaude&&i===4?tx(10):"")};
+function words(){btn.textContent=tx(stream?1:0);el("ad-pick").textContent=tx(2);el("aadhaar").placeholder=tx(3);say(msg)}
 
-  const T = {
-    hi: [
-      "आधार नंबर (वैकल्पिक)",
-      "📷 कार्ड स्कैन",
-      "📁 कार्ड फोटो",
-      "📸 नंबर और नाम पढ़ें",
-      "बंद करें",
-      "आधार कार्ड का सामने वाला हिस्सा कैमरे में सीधा रखें",
-      "नाम और आधार पढ़ा जा रहा है… रुकें",
-      "नाम और आधार पढ़ लिया ✓ कार्ड से मिलाएँ",
-      "12 अंक मिले पर चेकसम मेल नहीं खाया — कार्ड से जाँचें",
-      "नाम और नंबर साफ नहीं पढ़े गए। पास से फोटो लें या खुद लिखें",
-      "आधार नंबर गलत है (12 अंक कार्ड से देखकर जाँचें)",
-      "कैमरा नहीं खुला। फोटो खींचकर अपलोड करें",
-      "OCR लोड नहीं हो सका। इंटरनेट चेक करें या खुद लिखें",
-      "आधार पढ़ लिया ✓ नाम खुद लिखें या कार्ड से मिलाएँ",
-      "नाम पढ़ लिया ✓ आधार साफ नहीं पढ़ा, खुद लिखें",
-      "नाम मिला, पर 12 अंकों का चेकसम मेल नहीं खाया — कार्ड से जाँचें"
-    ],
-    cg: [
-      "आधार नंबर (जरूरी नइ हे)",
-      "📷 कार्ड स्कैन",
-      "📁 कार्ड फोटो",
-      "📸 नंबर अउ नाम पढ़व",
-      "बंद करव",
-      "आधार कार्ड के आगू वाला हिस्सा कैमरा मा सीधा रखव",
-      "नाम अउ आधार पढ़त हे… थोरिक रुकव",
-      "नाम अउ आधार पढ़ लेहे गे ✓ कार्ड ले मिलावव",
-      "12 अंक मिलिस फेर जांच सही नइ हे — कार्ड ले मिलावव",
-      "नाम अउ नंबर साफ नइ पढ़िस। लकठा ले फोटो खींचव या खुद लिखव",
-      "आधार नंबर गलत हे (कार्ड ले देख के लिखव)",
-      "कैमरा नइ खुलिस। फोटो खींच के अपलोड करव",
-      "OCR लोड नइ हो सकिस। इंटरनेट देखव या खुद लिखव",
-      "आधार पढ़ लेहे गे ✓ नाम खुद लिखव या कार्ड ले मिलावव",
-      "नाम पढ़ लेहे गे ✓ आधार साफ नइ पढ़िस, खुद लिखव",
-      "नाम मिलिस, फेर 12 अंक के जांच सही नइ हे — कार्ड ले मिलावव"
-    ],
-    en: [
-      "Aadhaar number (optional)",
-      "📷 Scan card",
-      "📁 Card photo",
-      "📸 Read name & ID",
-      "Close",
-      "Hold the front of the Aadhaar card flat inside the frame",
-      "Reading name and Aadhaar… please wait",
-      "Name & Aadhaar read ✓ Check against the card",
-      "12 digits found, checksum mismatch — verify against the card",
-      "Could not read clearly. Take a closer photo or type manually",
-      "Invalid Aadhaar number (check all 12 digits against the card)",
-      "Camera did not open. Use Card photo instead",
-      "Could not load OCR engine. Check internet or type manually",
-      "Aadhaar read ✓ Type the name manually and verify",
-      "Name read ✓ Aadhaar not clear, type manually",
-      "Name read, but 12-digit checksum mismatch — verify against the card"
-    ]
-  };
+/* Aadhaar ka checksum (Verhoeff): galat padha number reject */
+const D=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+const P=[[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+const valid=n=>/^[2-9]\d{11}$/.test(n)&&[...n].reverse().reduce((c,d,i)=>D[c][P[i%8][+d]],0)===0;
+function parse(text){
+ const lines=text.split("\n").map(x=>x.trim()).filter(Boolean);
+ let num="",name="";
+ for(const l of lines){if(/VID/i.test(l))continue;
+  const m=l.match(/(?<!\d[ ]?)[2-9]\d{3} ?\d{4} ?\d{4}(?![ ]?\d)/);
+  if(m&&valid(m[0].replace(/ /g,""))){num=m[0].replace(/ /g,"");break}}
+ /* naam = DOB wali line ke theek upar wali English line */
+ const dob=lines.findIndex(l=>/DOB|D0B|Birth|\d{2}\/\d{2}\/\d{4}/i.test(l)&&!/issue/i.test(l));
+ for(let i=dob-1;i>=0&&i>=dob-3&&!name;i--){
+  if(/government|india|authority|father|issue/i.test(lines[i]))continue;
+  const m=lines[i].match(/[A-Z][a-zA-Z.]*(?: [A-Z][a-zA-Z.]*)*/g);
+  const best=m?.sort((a,z)=>z.length-a.length)[0];
+  if(best&&best.replace(/[^a-z]/gi,"").length>=3)name=best}
+ return{num,name}}
 
-  /* Verhoeff dihedral table & permutation */
-  const V_D = [
-    [0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],
-    [2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],
-    [4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],
-    [6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],
-    [8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]
-  ];
-  const P1 = [1,5,7,6,2,8,3,0,9,4];
-  const V_P = [[0,1,2,3,4,5,6,7,8,9]];
-  for (let i = 1; i < 8; i++) V_P[i] = V_P[i - 1].map(v => P1[v]);
+const put=(k,x)=>{if(x)el("pf-"+k).value=x};
+function setName(n){if(!n)return;const w=n.trim().split(/\s+/),ln=w.length>1?w.pop():"";put("fn",w.join(" "));put("ln",ln);el("name").value=n.slice(0,60);el("name").dispatchEvent(new Event("input"))}
+function setDob(t){const m=/(\d\d)[\/-](\d\d)[\/-](\d{4})/.exec(t||"");if(!m)return;const[,d,mo,y]=m.map(Number),n=new Date();
+ let Y=n.getFullYear()-y,M=n.getMonth()+1-mo,D=n.getDate()-d;
+ if(D<0){M--;D+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}if(M<0){Y--;M+=12}
+ put("dob",`${m[1]}/${m[2]}/${m[3]}`);el("pf-y").value=Y;el("pf-m").value=M;el("pf-d").value=Math.max(0,D)}
+const setGender=g=>put("gender",{M:"Male",F:"Female",T:"Transgender"}[g]);
+function fill(num,name){setName(name);if(num)el("aadhaar").value=num.replace(/(\d{4})(?=\d)/g,"$1 ")}
+function front(text){
+ const r=parse(text),L=text.split("\n").map(x=>x.trim());
+ setDob(/(?:DOB|D0B|008)\D{0,6}(\d\d\/\d\d\/\d{4})/i.exec(text)?.[1]);
+ setGender(/\bFEMALE\b/i.test(text)?"F":/\bMALE\b/i.test(text)?"M":"");
+ const i=r.name?L.findIndex(l=>l.includes(r.name)):-1;
+ const h=i>0?L.slice(0,i).reverse().find(Boolean)?.match(/[\u0900-\u0963]+/g):null;
+ if(h&&!/सरकार|भारत/.test(h.join(""))){const w=h.filter(x=>x.length>1).slice(0,r.name.split(" ").length),ln=w.length>1?w.pop():"";put("hfn",w.join(" "));put("hln",ln)}
+ return r}
 
-  const fmtAadhaar = raw => String(raw || "").replace(/\D/g, "").slice(0, 12).replace(/(\d{4})(?=\d)/g, "$1 ");
-  const maskAadhaar = raw => {
-    const d = String(raw || "").replace(/\D/g, "");
-    return d.length === 12 ? "XXXX XXXX " + d.slice(-4) : "";
-  };
-  const verhoeffOk = numStr => {
-    if (!/^[2-9]\d{11}$/.test(numStr)) return false;
-    let c = 0;
-    for (let i = 0; i < numStr.length; i++) {
-      c = V_D[c][V_P[i % 8][numStr.charCodeAt(numStr.length - 1 - i) - 48]];
-    }
-    return c === 0;
-  };
+/* Peeche ka QR: sabse bharosemand data, phone ke andar hi decode */
+async function decodeQR(t){
+ let h=BigInt(t).toString(16);if(h.length%2)h="0"+h;
+ const bytes=Uint8Array.from(h.match(/../g),x=>parseInt(x,16));
+ const raw=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+ const f=[];let a=0;for(let i=0;i<raw.length&&f.length<19;i++)if(raw[i]===255){f.push(new TextDecoder("latin1").decode(raw.subarray(a,i)));a=i+1}
+ if(!/^V\d$/.test(f[0]))f.unshift("V1");
+ const[,,ref,name,dob,g,care,district,land,house,loc,pin,po,state,street,sub,vtc]=f;
+ setName(name);setDob(dob);setGender(g);
+ put("house",[house,street,loc,land].filter(Boolean).join(", "));put("village",vtc);put("tehsil",sub);put("district",district);put("state",state);
+ put("father",(care||"").replace(/^[SDWC]\/O:?\s*/i,""));
+ return ref.slice(0,4)}
+let zx=null,det=null;
+async function readQR(c){
+ try{if("BarcodeDetector"in window){det??=new BarcodeDetector({formats:["qr_code"]});const t=(await det.detect(c))[0]?.rawValue;if(/^\d{500,}$/.test(t||""))return t}}catch(e){}
+ if(inClaude)return"";
+ try{zx??=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js";s.onload=ok;s.onerror=no;document.head.append(s)});await zx;
+  const t=(await ZXingWASM.readBarcodes(c.getContext("2d").getImageData(0,0,c.width,c.height),{formats:["QRCode"],tryHarder:true}))[0]?.text;return /^\d{500,}$/.test(t||"")?t:""}catch(e){zx=null;return""}}
+function stop(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;stage.hidden=true;words()}
+function finish(num,name){fill(num,name);stop();say(num&&name?6:7);navigator.vibrate?.(150)}
 
-  window.maskAadhaar = maskAadhaar;
-  window.verhoeffOk = verhoeffOk;
-  window.formatAadhaarForSave = raw => !raw ? "" : (STORE_MASKED_ONLY ? maskAadhaar(raw) : fmtAadhaar(raw));
-  window.aadhaarBadMsg = () => T[lang][10];
+/* OCR phone ke andar hi (Tesseract.js) */
+function engine(){
+ return loading??=new Promise((ok,no)=>{const s=document.createElement("script");
+  s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=ok;s.onerror=no;document.head.append(s)})
+ .then(()=>Tesseract.createWorker(["eng","hin"])).then(w=>worker=w)
+ .catch(e=>{loading=null;throw e})}
+/* sirf wahi hissa jo screen par dikh raha hai */
+function grab(src,W,H,crop,out=1280){
+ const w=crop?Math.min(W,H*1.586):W,h=crop?w/1.586:H,c=document.createElement("canvas");
+ c.width=out;c.height=Math.round(out*h/w);
+ c.getContext("2d").drawImage(src,(W-w)/2,(H-h)/2,w,h,0,0,c.width,c.height);return c}
+async function viaClaude(c){
+ await ready;if(!sample)throw 0;
+ const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.9));
+ const r=await sample.json('This is a photo for a patient record. If it shows an Aadhaar card, reply only with JSON {"name":"name in English as printed","number":"12 digits","hindiFirst":"","hindiLast":"","dob":"DD/MM/YYYY","gender":"M, F or T"}. Use "" for anything not clearly readable; never guess.',{images:blob,cache:false});
+ put("hfn",r?.hindiFirst);put("hln",r?.hindiLast);setDob(r?.dob);setGender(r?.gender);
+ const n=String(r?.number||"").replace(/\D/g,"");
+ return{num:valid(n)?n:"",name:String(r?.name||"")}}
 
-  const inp = $("aadhaar"), nameInp = $("name"), msgEl = $("amsg"), stage = $("astage"), video = $("avideo"), ctrl = $("actrl");
-  let stream = null, msgIdx = "", tessWorker = null, busy = false;
+/* card sthir aur saaf hai? (sirf Claude wale mode ke liye) */
+function steady(){let prev=null,count=0;return c=>{
+ const s=document.createElement("canvas");s.width=160;s.height=100;const x=s.getContext("2d",{willReadFrequently:true});
+ x.drawImage(c,0,0,160,100);const p=x.getImageData(0,0,160,100).data,g=new Uint8Array(16000);
+ let diff=0,edge=0;
+ for(let i=0;i<16000;i++){g[i]=p[4*i+1];if(prev)diff+=Math.abs(g[i]-prev[i]);if(i%160)edge+=Math.abs(g[i]-g[i-1])}
+ count=prev&&diff/16000<8&&edge/16000>7?count+1:0;prev=g;return count>=3}}
 
-  const say = (i, ok = false) => {
-    msgIdx = i;
-    msgEl.textContent = i === "" ? "" : T[lang][i];
-    msgEl.style.color = ok ? "var(--green)" : ([8, 9, 10, 11, 12, 14, 15].includes(i) ? "var(--warn)" : "var(--navy)");
-  };
-  const labels = () => {
-    [["albl", 0], ["acambtn", 1], ["afilelbl", 2], ["aread", 3], ["astop", 4]].forEach(([id, i]) => {
-      $(id).textContent = T[lang][i];
-    });
-    if (msgIdx !== "") say(msgIdx, msgIdx === 7 || msgIdx === 13);
-  };
+async function live(mine){
+ const seen={},still=steady();let tries=0,last4="",num="";
+ const check=()=>{if(last4&&num&&!num.endsWith(last4)){el("aadhaar").value="";num=""}
+  if(last4&&num&&el("pf-fn").value){finish(num,"");return true}
+  if(last4)say(11);else if(num)say(12);return false};
+ while(mine===run){
+  await new Promise(r=>setTimeout(r,250));
+  if(mine!==run||!v.videoWidth)continue;
+  const c=grab(v,v.videoWidth,v.videoHeight,true);
+  try{
+   const q=last4?"":await readQR(grab(v,v.videoWidth,v.videoHeight,true,1920));if(mine!==run)return;
+   if(q){last4=await decodeQR(q);navigator.vibrate?.(150);if(check())return;continue}
+   if(num)continue;
+   if(inClaude){
+    if(!still(c))continue;
+    const r=await viaClaude(c);if(mine!==run)return;
+    num=r.num;fill(num,r.name);if(check())return;
+    if(++tries>=4){stop();say(7);return}
+   }else{
+    const text=(await worker.recognize(c)).data.text;if(mine!==run)return;
+    const r=parse(text);
+    if(r.name)front(text),last4||setName(r.name);
+    if(r.num&&(seen[r.num]=(seen[r.num]||0)+1)>=2){num=r.num;fill(num,"");if(check())return}}
+  }catch(e){if(mine===run){stop();say(7)}return}}}
 
-  inp.addEventListener("input", () => { inp.value = fmtAadhaar(inp.value); });
+btn.onclick=async()=>{
+ if(stream){stop();say("");return}
+ el("rc")?.click();el("stop").click();
+ if(!el("scanv").hidden)el("scan").click();
+ stop();const mine=run;el("aadhaar").value="";document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");say(5);
+ try{if(!inClaude)await engine()}catch(e){say(9);return}
+ if(mine!==run)return;
+ try{const got=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}}});
+  if(mine!==run){got.getTracks().forEach(t=>t.stop());return}
+  stream=got;v.srcObject=got;stage.hidden=false;await v.play();words();say(4);live(mine)}
+ catch(e){stop();say(8)}};
 
-  function stopCam() {
-    stream?.getTracks().forEach(t => t.stop());
-    stream = null;
-    video.srcObject = null;
-    stage.hidden = true;
-    ctrl.hidden = true;
-  }
-  window.stopAadhaarCam = stopCam;
-  window.clearAadhaarUI = () => { stopCam(); say(""); };
+el("ad-file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;stop();const mine=run,i=new Image();
+ i.onload=async()=>{URL.revokeObjectURL(i.src);say(5);
+  try{const c=grab(i,i.naturalWidth,i.naturalHeight,false);
+   const q=await readQR(c);if(q){await decodeQR(q);if(mine===run)say(6);return}
+   let r;if(inClaude)r=await viaClaude(c);else{await engine();r=front((await worker.recognize(c)).data.text)}
+   if(mine===run)finish(r.num,r.name)}catch(x){if(mine===run)say(7)}};
+ i.src=URL.createObjectURL(f)};
+for(const id of["scan","start","r1","save"])el(id)?.addEventListener("click",()=>{if(stream||msg!==""){stop();say("")}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&stream){stop();say("")}});
+document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",words));
+words();
+})();
+</script>
 
-  /* Same-line 12-digit extraction (16-digit VID, enrolment ID, aur mobile number avoid karta hai) */
-  function extractAadhaar(text) {
-    const clean = String(text || "")
-      .replace(/[ \t]+/g, " ")
-      .replace(/\b\d{4}[ \t-]?\d{4}[ \t-]?\d{4}[ \t-]?\d{4}\b/g, " ")
-      .replace(/\b\d{4}\s*\/\s*\d{5}\s*\/\s*\d{5}\b/g, " ");
-    const re = /(?:^|[^\d])([2-9]\d{3}[ \t-]?\d{4}[ \t-]?\d{4})(?!\d)/g;
-    const found = [];
-    let m;
-    while ((m = re.exec(clean)) !== null) {
-      const d = m[1].replace(/\D/g, "");
-      if (d.length === 12) found.push(d);
-      re.lastIndex = m.index + m[0].length - 1;
-    }
-    const uniq = [...new Set(found)];
-    const valid = uniq.find(verhoeffOk);
-    if (valid) return { digits: valid, valid: true };
-    if (uniq.length) return { digits: uniq[0], valid: false };
-    return null;
-  }
-
-  /* English cardholder name extraction (front card DOB/YOB/Gender anchor) */
-  const BAD_LINE_RE = /\b(government|govt|india|bharat|sarkar|unique|identification|authority|uidai|aadhaar|aadhar|adhaar|mera|meri|pehchan|identity|citizenship|proof|address|enrol+ment|virtual|vid|email|help|www|http|issue|issued|download|downloaded|print|printed|date|birth|year|dob|yob|d0b|do8|gender|male|female|transgender|father|husband|mother|wife|son|daughter|district|dist|state|village|vtc|post|pin|pincode|mobile|phone|tel|signature|digitally|signed|valid|card|number)\b/i;
-  const DOB_RE = /(?:\bd\s*[o0]\s*[b8]\b|\by\s*[o0]\s*[b8]\b|date\s*of\s*birth|year\s*of\s*birth|जन्म\s*तिथि|जन्म\s*वर्ष|\b\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*\d{4}\b)/i;
-  const GENDER_RE = /\b(fe\s*male|female|male|transgender)\b/i;
-  const CARE_OF_RE = /\b[scwd]\s*\/\s*[o0]\b/i;
-
-  function parseNameLine(raw) {
-    if (!raw) return "";
-    if (CARE_OF_RE.test(raw)) return "";
-    if (/https?:|www\.|@|\.gov|\.in\b/i.test(raw)) return "";
-    if (/\d{2,}/.test(raw.replace(/^[^A-Za-z]+/, ""))) return "";
-    if (BAD_LINE_RE.test(raw)) return "";
-    const stripped = raw.replace(/^\s*name\s*[:\-]\s*/i, "");
-    const core = stripped.replace(/^[^A-Za-z]+/, "").replace(/[^A-Za-z.\s'-]+$/, "").replace(/\s+/g, " ").trim();
-    if (core.length < 3 || core.length > 55) return "";
-    if (/[^A-Za-z.\s'-]/.test(core)) return "";
-    if (/^(to|name)$/i.test(core)) return "";
-    const nonSpace = stripped.replace(/\s+/g, "");
-    const alpha = (stripped.match(/[A-Za-z]/g) || []).length;
-    if (!nonSpace.length || alpha / nonSpace.length < 0.72) return "";
-    const words = core.split(" ");
-    if (words.length > 5) return "";
-    const hasGoodWord = words.some(w => w.replace(/[^A-Za-z]/g, "").length >= 3);
-    const hasProperCase = words.every(w => /^[A-Z][A-Za-z.'-]*$/.test(w));
-    if (!hasGoodWord || !hasProperCase) return "";
-    return core;
-  }
-
-  function extractName(text) {
-    const lines = String(text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    /* 1) Highest confidence: DOB / Year of Birth line ke turant upar */
-    const dobIdx = lines.findIndex(l => DOB_RE.test(l));
-    if (dobIdx > 0) {
-      for (let i = dobIdx - 1; i >= Math.max(0, dobIdx - 4); i--) {
-        const hit = parseNameLine(lines[i]);
-        if (hit) return hit;
-      }
-    }
-    /* 2) Second anchor: Male/Female/Transgender line ke upar */
-    const genderIdx = lines.findIndex(l => GENDER_RE.test(l));
-    if (genderIdx > 0) {
-      for (let i = genderIdx - 1; i >= Math.max(0, genderIdx - 5); i--) {
-        const hit = parseNameLine(lines[i]);
-        if (hit) return hit;
-      }
-    }
-    /* 3) Fallback: sirf front card lage to 2+ words wali proper-case line */
-    const joined = lines.join(" ");
-    if (!/\b(address|unique\s*identification|uidai)\b/i.test(joined) && !CARE_OF_RE.test(joined)) {
-      for (const l of lines) {
-        const hit = parseNameLine(l);
-        if (hit && hit.includes(" ")) return hit;
-      }
-    }
-    return "";
-  }
-
-  function cleanClaudeName(val) {
-    if (typeof val !== "string") return "";
-    const s = val.replace(/[^A-Za-z.\s'-]/g, " ").replace(/\s+/g, " ").trim();
-    return s.length >= 2 ? s.slice(0, 60) : "";
-  }
-
-  function applyResult(idHit, foundName) {
-    if (foundName) {
-      nameInp.value = foundName.slice(0, 60);
-      nameInp.dispatchEvent(new Event("input"));
-    }
-    if (idHit) {
-      inp.value = fmtAadhaar(idHit.digits);
-      if (idHit.valid) {
-        say(foundName ? 7 : 13, true);
-      } else {
-        say(foundName ? 15 : 8);
-      }
-    } else if (foundName) {
-      say(14);
-    } else {
-      say(9);
-    }
-  }
-
-  /* Live video frame se green dashed box ka exact crop */
-  function getCropFromVideo(v) {
-    const vw = v.videoWidth, vh = v.videoHeight;
-    const rect = v.getBoundingClientRect();
-    const vr = vw / vh, er = rect.width / rect.height;
-    let visW = vw, visH = vh, ox = 0, oy = 0;
-    if (vr > er) { visW = vh * er; ox = (vw - visW) / 2; }
-    else { visH = vw / er; oy = (vh - visH) / 2; }
-    return {
-      x: Math.round(ox + visW * 0.05),
-      y: Math.round(oy + visH * 0.10),
-      w: Math.round(visW * 0.90),
-      h: Math.round(visH * 0.80)
-    };
-  }
-
-  function buildCanvas(src, sw, sh, box, enhance) {
-    const sx = box ? box.x : 0, sy = box ? box.y : 0;
-    const cw0 = box ? box.w : sw, ch0 = box ? box.h : sh;
-    const scale = Math.min(1.5, 1600 / Math.max(cw0, ch0));
-    const c = document.createElement("canvas");
-    c.width = Math.round(cw0 * scale);
-    c.height = Math.round(ch0 * scale);
-    const ctx = c.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(src, sx, sy, cw0, ch0, 0, 0, c.width, c.height);
-    if (!enhance) return c;
-
-    /* Grayscale + 2nd-98th percentile contrast stretch (glare aur shadow better handle karta hai) */
-    const imgData = ctx.getImageData(0, 0, c.width, c.height);
-    const d = imgData.data;
-    const total = c.width * c.height;
-    const gray = new Uint8Array(total);
-    const hist = new Int32Array(256);
-    for (let i = 0, j = 0; i < d.length; i += 4, j++) {
-      const g = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 | 0;
-      gray[j] = g;
-      hist[g]++;
-    }
-    let acc = 0, lo = 0, hi = 255;
-    const loCut = total * 0.02, hiCut = total * 0.98;
-    for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= loCut) { lo = i; break; } }
-    acc = 0;
-    for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= hiCut) { hi = i; break; } }
-    if (hi <= lo) { lo = 0; hi = 255; }
-    const range = Math.max(1, hi - lo);
-    for (let i = 0, j = 0; i < d.length; i += 4, j++) {
-      const v = Math.min(255, Math.max(0, ((gray[j] - lo) * 255 / range) | 0));
-      d[i] = d[i + 1] = d[i + 2] = v;
-    }
-    ctx.putImageData(imgData, 0, 0);
-    return c;
-  }
-
-  /* Standalone browser ke liye Tesseract.js lazy-loader */
-  function loadTesseract() {
-    if (window.Tesseract) return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-      s.onload = resolve;
-      s.onerror = () => reject(new Error("tess_load"));
-      document.head.append(s);
-    });
-  }
-
-  const AADHAAR_PROMPT = `The image is a photo of an Indian Aadhaar card (front or back). Read:
-1) "aadhaar": the 12-digit Aadhaar number printed in three groups of 4 digits. Ignore 16-digit VID, enrolment number, mobile number, and DOB.
-2) "name": the cardholder's English full name printed on the front. Ignore headers like "Government of India" or "Unique Identification Authority of India", slogans, addresses, and parent/spouse names after S/O, D/O, W/O, or C/O.
-If a field is not clearly readable, use null; never guess. Reply with only JSON like {"aadhaar":"<12 digits or null>","name":"<full name or null>"}`;
-
-  async function runOcr(src, sw, sh, box) {
-    if (busy) return;
-    busy = true;
-    say(6);
-    try {
-      await ready;
-      if (sample) {
-        /* Claude mode: natural color JPEG bhejein */
-        const c = buildCanvas(src, sw, sh, box, false);
-        const blob = await new Promise(res => c.toBlob(res, "image/jpeg", 0.9));
-        const r = await sample.json(AADHAAR_PROMPT, { images: blob, cache: false });
-        const d = String(r?.aadhaar || "").replace(/\D/g, "");
-        const idHit = d.length === 12 ? { digits: d, valid: verhoeffOk(d) } : null;
-        const foundName = cleanClaudeName(r?.name);
-        applyResult(idHit, foundName);
-      } else {
-        /* Standalone browser mode: Tesseract.js (on-device) */
-        await loadTesseract();
-        if (!tessWorker) tessWorker = await window.Tesseract.createWorker("eng");
-        const c = buildCanvas(src, sw, sh, box, true);
-        const { data } = await tessWorker.recognize(c);
-        const idHit = extractAadhaar(data?.text);
-        const foundName = extractName(data?.text);
-        applyResult(idHit, foundName);
-      }
-      navigator.vibrate?.(120);
-    } catch (e) {
-      say(e?.message === "tess_load" ? 12 : 9);
-    } finally {
-      busy = false;
-    }
-  }
-
-  $("acambtn").onclick = async () => {
-    if (stream) { stopCam(); say(""); return; }
-    $("rc")?.click();
-    $("stop")?.click();
-    if (!$("scanv").hidden) $("scan").click();
-    try {
-      const got = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
-      });
-      stream = got;
-      video.srcObject = got;
-      await video.play();
-      stage.hidden = false;
-      ctrl.hidden = false;
-      say(5);
-    } catch (e) {
-      stopCam();
-      say(11);
-    }
-  };
-
-  $("aread").onclick = async () => {
-    if (!video.videoWidth) return;
-    const box = getCropFromVideo(video);
-    const snap = buildCanvas(video, video.videoWidth, video.videoHeight, box, false);
-    stopCam();
-    await runOcr(snap, snap.width, snap.height, null);
-  };
-
-  $("astop").onclick = () => { stopCam(); say(""); };
-
-  $("afile").onchange = e => {
-    const f = e.target.files[0];
-    if (!f) return;
-    stopCam();
-    const img = new Image(), url = URL.createObjectURL(f);
-    img.onload = async () => {
-      await runOcr(img, img.naturalWidth, img.naturalHeight, null);
-      URL.revokeObjectURL(url);
-    };
-    img.src = url;
-    e.target.value = "";
-  };
-
-  /* Dusra camera khule ya tab hide ho to Aadhaar camera band karo */
-  $("r1")?.addEventListener("click", () => { stopCam(); say(""); });
-  $("start")?.addEventListener("click", () => { stopCam(); say(""); });
-  $("scan")?.addEventListener("click", () => { if (stream) { stopCam(); say(""); } });
-  document.addEventListener("visibilitychange", () => { if (document.hidden && stream) stopCam(); });
-  document.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", labels));
-  labels();
+<style>
+:root{--bg:#eef3f7;--navy:#0b3d70;--blue:#1565c0;--line:#d5dee7}
+body{padding-bottom:76px}
+header{padding:8px}header img{height:48px}
+main{gap:14px;padding-top:12px}
+section{border:0;border-radius:14px;box-shadow:0 1px 4px #0b3d701f;scroll-margin-top:10px}
+h2{font-size:19px}
+#langs{gap:6px}#langs button{min-height:40px;padding:6px;font-size:15px;border-width:1px}
+input{font-size:17px;border-width:1px;min-height:46px;margin-top:4px}
+label{text-align:left;font-size:13px}.row label{text-align:center}
+#ad-btn{background:var(--navy);border-color:var(--navy);color:#fff;min-height:64px;font-size:19px}
+#ad-msg:empty,#scanmsg:empty{display:none}#scanmsg{margin:0}
+#ad-pick,#scan{border-width:1px;font-size:15px!important;min-height:44px}
+.grp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grp h3{grid-column:1/-1;margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px;color:var(--navy)}
+.grp .wide{grid-column:1/-1}
+.ages{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+#nav button{border:0;min-height:52px;font-size:13px;padding:4px}
+#nav span{display:block;font-size:20px}
+</style>
+<script>
+(()=>{
+const g=id=>document.getElementById(id),sec=g("name").closest("section");
+/* Aadhaar sabse upar */
+sec.querySelector("h2").after(g("ad-btn"),g("ad-stage"),g("ad-msg"),g("ad-pick"));
+const box=document.createElement("div");box.className="grp";
+const lab=k=>g("pf-"+k).parentNode,head=t=>{const h=document.createElement("h3");h.textContent=t;return h};
+const full=(t,el)=>{const l=document.createElement("label");l.className="wide";l.append(t,el);return l};
+const ages=document.createElement("div");ages.className="ages";ages.append(lab("y"),lab("m"),lab("d"));
+for(const k of["house","father"])lab(k).className="wide";
+const old=g("pf-fn").closest(".two");
+box.append(full("पूरा नाम / Full name *",g("name")),lab("fn"),lab("ln"),lab("hfn"),lab("hln"),lab("gender"),lab("dob"),ages,lab("father"),full("Aadhaar",g("aadhaar")),
+ head("पता / Address"),lab("house"),lab("village"),lab("gp"),lab("tehsil"),lab("district"),lab("state"));
+sec.append(box);old.remove();
+for(const k of["fn","ln"])g("pf-"+k).addEventListener("input",()=>{g("name").value=(g("pf-fn").value+" "+g("pf-ln").value).trim();g("name").dispatchEvent(new Event("input"))});
+const nav=document.createElement("nav");nav.id="nav";document.body.append(nav);
+const N={hi:["मरीज़","BP","साँस","रिकॉर्ड"],cg:["मरीज","BP","साँस","रिकॉर्ड"],en:["Patient","BP","Breathing","Records"]};
+const go=[()=>sec,()=>g("r0")?.closest("section")||g("start").closest("section"),()=>g("rrbox"),()=>g("list").closest("section")];
+["🧑","🩺","🫁","📋"].forEach((ic,i)=>{const b=document.createElement("button");b.innerHTML=`<span aria-hidden="true">${ic}</span><em style="font-style:normal"></em>`;b.onclick=()=>go[i]().scrollIntoView({behavior:"smooth"});nav.append(b)});
+const words=()=>nav.querySelectorAll("em").forEach((e,i)=>e.textContent=N[lang][i]);
+document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",words));words();
 })();
 </script>
 
