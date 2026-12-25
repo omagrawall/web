@@ -471,6 +471,18 @@ let tapped=false;stage.addEventListener("click",()=>tapped=true);
 const turn=(c,a)=>{const d=document.createElement("canvas");d.width=c.width;d.height=c.height;const x=d.getContext("2d");x.translate(c.width/2,c.height/2);x.rotate(a);x.drawImage(c,-c.width/2,-c.height/2);return d};
 /* aage ka hissa padho; ulta card ho to ghuma kar dobara; photo seedhi karke kaato */
 let fails=0;
+/* 6 frames mein se sabse tez (kam hilne wala) chuno */
+async function sharpest(){let best=null,top=-1;
+ for(let n=0;n<6;n++){const c=grab(v,v.videoWidth,v.videoHeight,true,320),p=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+  let e=0;for(let i=4;i<p.length;i+=4)e+=(p[i+1]-p[i-3])**2;
+  if(e>top){top=e;best=grab(v,v.videoWidth,v.videoHeight,false,v.videoWidth)}
+  await new Promise(r=>setTimeout(r,70))}
+ return best}
+/* number na mile to usi photo ko doosre size par padho */
+async function moreSizes(src,r){
+ for(const w of[1700,2100,1100]){if(r.num)break;
+  const n=parse((await worker.recognize(sharpen(grab(src,src.width,src.height,true,w)))).data.text).num;if(n)r.num=n}
+ return r}
 async function readFront(shot){
  for(const flip of(++fails>1?[0,Math.PI]:[0])){
   const colour=flip?turn(shot,flip):shot;
@@ -501,14 +513,14 @@ async function live(mine){
   const m=w(grab(v,v.videoWidth,v.videoHeight,true,320));
   if(m.moved)moved=true;
   if(!tapped&&!(m.ready&&moved))continue;
-  tapped=false;v.pause();say(5);navigator.vibrate?.(60);
-  const shot=grab(v,v.videoWidth,v.videoHeight,!fails,fails?1600:1300);
+  tapped=false;say(5);const full=await sharpest();if(mine!==run)return;v.pause();navigator.vibrate?.(60);
+  const shot=grab(full,full.width,full.height,!fails,fails?1600:1300);
   let next=15;
   try{
    const q=last4?"":await readQR(grab(v,v.videoWidth,v.videoHeight,true,1920));if(mine!==run)return;
    if(q){last4=await decodeQR(q);next=17}
    else if(!num){
-    const r=inClaude?await viaClaude(shot):await readFront(shot);if(mine!==run)return;
+    const r=inClaude?await viaClaude(shot):await readFront(shot);if(!inClaude&&r.name&&!r.num)await moreSizes(full,r);if(mine!==run)return;
     fill(r.num,r.name);
     if(r.num){num=r.num;next=14}}
    else next=16;
@@ -529,7 +541,7 @@ btn.onclick=async()=>{
  stop();const mine=run;el("aadhaar").value="";document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");say(5);
  try{if(!inClaude)await engine()}catch(e){say(9);return}
  if(mine!==run)return;
- try{const got=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080},advanced:[{focusMode:"continuous"}]}});
+ try{const got=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:2560},height:{ideal:1440},advanced:[{focusMode:"continuous"}]}});
   if(mine!==run){got.getTracks().forEach(t=>t.stop());return}
   stream=got;v.srcObject=got;stage.hidden=false;await v.play();words();live(mine)}
  catch(e){stop();say(8)}};
