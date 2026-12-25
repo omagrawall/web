@@ -667,4 +667,52 @@ document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",word
 })();
 </script>
 
+<script>
+/* haath se bharna: DOB format + umar, naam ek hi baar, Hindi naam apne aap */
+(()=>{
+const g=id=>document.getElementById(id),name=g("name"),dob=g("pf-dob");
+const age=v=>["y","m","d"].forEach((k,i)=>g("pf-"+k).value=v[i]);
+function calc(){
+ const m=/^\s*(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{4})\s*$/.exec(dob.value);
+ if(!m){age(["","",""]);return false}
+ const[,d,mo,y]=m.map(Number),x=new Date(y,mo-1,d),n=new Date();
+ if(y<1900||x.getMonth()!==mo-1||x.getDate()!==d||x>n){age(["","",""]);return false}
+ let Y=n.getFullYear()-y,M=n.getMonth()+1-mo,D=n.getDate()-d;
+ if(D<0){M--;D+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}
+ if(M<0){Y--;M+=12}
+ age([Y,M,Math.max(0,D)]);return true}
+dob.inputMode="numeric";dob.placeholder="DD/MM/YYYY";dob.maxLength=10;
+dob.addEventListener("input",e=>{
+ if(!(e.inputType||"").startsWith("delete"))dob.value=dob.value.replace(/^(\d\d)(\d)/,"$1/$2").replace(/^(\d\d\/\d\d)(\d)/,"$1/$2");
+ dob.style.borderColor="";calc()});
+dob.addEventListener("change",()=>{
+ if(calc())dob.value=dob.value.trim().split(/[\/.\- ]/).map(p=>p.padStart(2,"0")).join("/");
+ else if(dob.value)dob.style.borderColor="#c62828"});
+
+/* poora naam -> First/Last (First/Last -> poora naam pehle se hota hai) */
+name.addEventListener("input",e=>{
+ if(!e.isTrusted)return;
+ const w=name.value.trim().split(/\s+/),ln=w.length>1?w.pop():"";
+ g("pf-fn").value=w.join(" ");g("pf-ln").value=ln});
+
+/* English -> Hindi. Sirf naam Google Input Tools ko jata hai */
+const cache={};let timer,run=0;
+async function word(w){
+ if(cache[w])return cache[w];
+ const r=await fetch("https://inputtools.google.com/request?itc=hi-t-i0-und&num=1&text="+encodeURIComponent(w));
+ const j=await r.json(),h=j[0]==="SUCCESS"&&j[1][0][1][0];
+ if(!h)throw 0;return cache[w]=h}
+async function hindi(){
+ const mine=++run;
+ for(const[from,to]of[["pf-fn","pf-hfn"],["pf-ln","pf-hln"]]){
+  const out=g(to),src=g(from).value.trim().toLowerCase();
+  if(out.value&&out.value!==out.dataset.auto)continue; /* haath/card wala Hindi mat badlo */
+  let h="";
+  if(/^[a-z. ]+$/.test(src))try{h=(await Promise.all(src.split(/\s+/).map(word))).join(" ")}catch(e){}
+  if(mine!==run||g(from).value.trim().toLowerCase()!==src)return;
+  out.value=out.dataset.auto=h}}
+const later=()=>{run++;clearTimeout(timer);timer=setTimeout(hindi,700)};
+for(const id of["name","pf-fn","pf-ln"])g(id).addEventListener("input",later);
+})();
+</script>
 </body></html>
