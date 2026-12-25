@@ -38,7 +38,6 @@ textarea{width:100%;box-sizing:border-box;height:90px}
 <div id="ad-stage" hidden style="position:relative;aspect-ratio:1.586;background:#111;border-radius:12px;overflow:hidden"><video id="ad-v" muted playsinline style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;inset:4%;border:3px dashed #39ff88;border-radius:12px"></div></div>
 <p id="ad-msg" role="status" style="margin:0;text-align:center;font-weight:700"></p>
 <label class="btn" for="ad-file" id="ad-pick"></label><input type="file" id="ad-file" accept="image/*" capture="environment" hidden>
-<div id="ph" hidden style="text-align:center"><img id="ph-img" alt="Patient photo" style="width:120px;border-radius:8px"><br><a class="btn" id="ph-save" download="patient-photo.jpg" style="display:inline-block;text-decoration:none">⬇ Photo</a></div>
 <input id="aadhaar" inputmode="numeric" maxlength="14" autocomplete="off"><div class="two"><label style="text-align:left">मरीज़ का नाम<input id="pf-hfn" autocomplete="off"></label><label style="text-align:left">मरीज़ का उपनाम<input id="pf-hln" autocomplete="off"></label><label style="text-align:left">First Name<input id="pf-fn" autocomplete="off"></label><label style="text-align:left">Last Name<input id="pf-ln" autocomplete="off"></label><label style="text-align:left">Gender<input id="pf-gender" autocomplete="off"></label><label style="text-align:left">Age: Years<input id="pf-y" autocomplete="off"></label><label style="text-align:left">Months<input id="pf-m" autocomplete="off"></label><label style="text-align:left">Days<input id="pf-d" autocomplete="off"></label><label style="text-align:left">Date of Birth<input id="pf-dob" autocomplete="off"></label><label style="text-align:left">House No., Street<input id="pf-house" autocomplete="off"></label><label style="text-align:left">Gram Panchayat<input id="pf-gp" autocomplete="off"></label><label style="text-align:left">Village<input id="pf-village" autocomplete="off"></label><label style="text-align:left">Tehsil<input id="pf-tehsil" autocomplete="off"></label><label style="text-align:left">District<input id="pf-district" autocomplete="off"></label><label style="text-align:left">State<input id="pf-state" autocomplete="off"></label><label style="text-align:left">Father's/Husband's Name<input id="pf-father" autocomplete="off"></label></div></section>
 <section><h2 data-t="photo"></h2>
 <button class="main" id="start" data-t="open"></button>
@@ -133,7 +132,7 @@ $("save").onclick=()=>{
  if(!name){$("msg").textContent=t("needName");return}
  if(!(s>=70&&s<=250&&d>=40&&d<=150&&s>d)||(p&&!(+p>=30&&+p<=220))){$("msg").textContent=t("bad");return}
  const n=new Date(),two=x=>String(x).padStart(2,"0");
- records.push([`${two(n.getDate())}-${two(n.getMonth()+1)}-${n.getFullYear()}`,`${two(n.getHours())}:${two(n.getMinutes())}`,name,s,d,p,rr.value,rr.child?"Child":"Adult",maskAadhaar($("aadhaar").value),Object.fromEntries([...document.querySelectorAll("[id^=pf-]")].map(e=>[e.id.slice(3),e.value.trim()]))]);document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");$("ph").hidden=true;
+ records.push([`${two(n.getDate())}-${two(n.getMonth()+1)}-${n.getFullYear()}`,`${two(n.getHours())}:${two(n.getMinutes())}`,name,s,d,p,rr.value,rr.child?"Child":"Adult",maskAadhaar($("aadhaar").value),Object.fromEntries([...document.querySelectorAll("[id^=pf-]")].map(e=>[e.id.slice(3),e.value.trim()]))]);document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");
  let ok=true;try{localStorage.setItem("jss-bp",JSON.stringify(records))}catch(e){ok=false}
  rr.child=false;rr.clear();for(const id of["name","aadhaar","v0","v1","v2"])$(id).value="";try{sessionStorage.removeItem("jss-name")}catch(e){}closeView();$("msg").textContent=t(ok?"saved":"notStored");paint();
 };
@@ -389,15 +388,6 @@ function setDob(t){const m=/(\d\d)[\/-](\d\d)[\/-](\d{4})/.exec(t||"");if(!m)ret
  put("dob",`${m[1]}/${m[2]}/${m[3]}`);el("pf-y").value=Y;el("pf-m").value=M;el("pf-d").value=Math.max(0,D)}
 const setGender=g=>put("gender",{M:"Male",F:"Female",T:"Transgender"}[g]);
 function fill(num,name){setName(name);if(num)el("aadhaar").value=num.replace(/(\d{4})(?=\d)/g,"$1 ")}
-/* card par photo ki jagah: Aadhaar number ki position se naapi */
-function cutPhoto(src,words){
- const q=(words||[]).filter(w=>/^\d{4}$/.test(w.text));let x,y,w,h;
- for(let i=0;i+2<q.length;i++){const[a,,z]=q.slice(i,i+3),n=z.bbox.x1-a.bbox.x0;
-  if(n>src.width*.2&&Math.abs(a.bbox.y0-z.bbox.y0)<n*.05){w=n*.66;h=n*.8;x=a.bbox.x0-n*.71;y=(a.bbox.y0+a.bbox.y1)/2-n*1.1}}
- if(!w){x=src.width*.09;y=src.height*.2;w=src.width*.24;h=src.height*.48}
- const c=document.createElement("canvas");c.width=300;c.height=Math.round(300*h/w);
- c.getContext("2d").drawImage(src,x,y,w,h,0,0,c.width,c.height);
- el("ph-img").src=el("ph-save").href=c.toDataURL("image/jpeg",.92);el("ph").hidden=false}
 function front(text){
  const r=parse(text),L=text.split("\n").map(x=>x.trim());
  setDob(/(?:DOB|D0B|008)\D{0,6}(\d\d\/\d\d\/\d{4})/i.exec(text)?.[1]);
@@ -441,7 +431,7 @@ function finish(num,name){fill(num,name);stop();say(num&&name?6:7);navigator.vib
 function engine(){
  return loading??=new Promise((ok,no)=>{const s=document.createElement("script");
   s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=ok;s.onerror=no;document.head.append(s)})
- .then(()=>Tesseract.createWorker(["eng","hin"])).then(w=>worker=w)
+ .then(()=>Tesseract.createWorker("eng")).then(w=>worker=w)
  .catch(e=>{loading=null;throw e})}
 /* sirf wahi hissa jo screen par dikh raha hai */
 function grab(src,W,H,crop,out=1280){
@@ -480,16 +470,13 @@ function sharpen(c){const x=c.getContext("2d"),im=x.getImageData(0,0,c.width,c.h
 let tapped=false;stage.addEventListener("click",()=>tapped=true);
 const turn=(c,a)=>{const d=document.createElement("canvas");d.width=c.width;d.height=c.height;const x=d.getContext("2d");x.translate(c.width/2,c.height/2);x.rotate(a);x.drawImage(c,-c.width/2,-c.height/2);return d};
 /* aage ka hissa padho; ulta card ho to ghuma kar dobara; photo seedhi karke kaato */
+let fails=0;
 async function readFront(shot){
- for(const flip of[0,Math.PI]){
+ for(const flip of(++fails>1?[0,Math.PI]:[0])){
   const colour=flip?turn(shot,flip):shot;
   const d=(await worker.recognize(sharpen(turn(colour,0)))).data,r=parse(d.text);
   if(!r.num&&!r.name)continue;
-  front(d.text);await readHindi(colour,d.lines,r.name);
-  const q=(d.words||[]).filter(w=>/^\d{4}$/.test(w.text)),a=q.at(-3)?.bbox,z=q.at(-1)?.bbox;
-  const tilt=a&&z&&q.length>=3?Math.atan2(z.y0-a.y0,z.x0-a.x0):0;
-  if(Math.abs(tilt)>.03&&Math.abs(tilt)<.6){const level=turn(colour,-tilt),d2=(await worker.recognize(sharpen(turn(level,0)))).data;cutPhoto(level,d2.words)}
-  else cutPhoto(colour,d.words);
+  fails=0;front(d.text);await readHindi(colour,d.lines,r.name);
   return r}
  return{num:"",name:""}}
 /* Hindi naam: English naam ke theek upar wali line ko bada karke alag se padho */
@@ -505,7 +492,7 @@ async function readHindi(src,lines,name){
  if(!p.length)return;const last=p.length>1?p.pop():"";el("pf-hfn").value=p.join(" ");el("pf-hln").value=last}
 /* dono hisse kisi bhi kram mein */
 async function live(mine){
- let num="",last4="",moved=true,w=watch(),since=Date.now();tapped=false;say(13);v.play();
+ let num="",last4="",moved=true,w=watch(),since=Date.now();tapped=false;fails=0;say(13);v.play();
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  while(mine===run){
   await wait(200);
@@ -515,19 +502,18 @@ async function live(mine){
   if(m.moved)moved=true;
   if(!tapped&&!(m.ready&&moved))continue;
   tapped=false;v.pause();say(5);navigator.vibrate?.(60);
-  const shot=grab(v,v.videoWidth,v.videoHeight,false,2000);
+  const shot=grab(v,v.videoWidth,v.videoHeight,!fails,fails?1600:1300);
   let next=15;
   try{
-   const q=last4?"":await readQR(shot);if(mine!==run)return;
+   const q=last4?"":await readQR(grab(v,v.videoWidth,v.videoHeight,true,1920));if(mine!==run)return;
    if(q){last4=await decodeQR(q);next=17}
    else if(!num){
     const r=inClaude?await viaClaude(shot):await readFront(shot);if(mine!==run)return;
-    if(inClaude&&(r.num||r.name))cutPhoto(shot);
     fill(r.num,r.name);
     if(r.num){num=r.num;next=14}}
    else next=16;
    if(num&&last4){
-    if(!num.endsWith(last4)){document.querySelectorAll("#name,#aadhaar,[id^=pf-]").forEach(e=>e.value="");el("ph").hidden=true;stop();say(18);return}
+    if(!num.endsWith(last4)){document.querySelectorAll("#name,#aadhaar,[id^=pf-]").forEach(e=>e.value="");stop();say(18);return}
     finish(num,"");return}
   }catch(e){if(mine===run){stop();say(7)}return}
   say(next);
@@ -540,10 +526,10 @@ btn.onclick=async()=>{
  if(stream){stop();say("");return}
  el("rc")?.click();el("stop").click();
  if(!el("scanv").hidden)el("scan").click();
- stop();const mine=run;el("aadhaar").value="";el("ph").hidden=true;document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");say(5);
+ stop();const mine=run;el("aadhaar").value="";document.querySelectorAll("[id^=pf-]").forEach(e=>e.value="");say(5);
  try{if(!inClaude)await engine()}catch(e){say(9);return}
  if(mine!==run)return;
- try{const got=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:3840},height:{ideal:2160},advanced:[{focusMode:"continuous"}]}});
+ try{const got=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080},advanced:[{focusMode:"continuous"}]}});
   if(mine!==run){got.getTracks().forEach(t=>t.stop());return}
   stream=got;v.srcObject=got;stage.hidden=false;await v.play();words();live(mine)}
  catch(e){stop();say(8)}};
@@ -552,13 +538,15 @@ el("ad-file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)ret
  i.onload=async()=>{URL.revokeObjectURL(i.src);say(5);
   try{const c=grab(i,i.naturalWidth,i.naturalHeight,false);
    const q=await readQR(c);if(q){await decodeQR(q);if(mine===run)say(6);return}
-   let r;if(inClaude)r=await viaClaude(c);else{await engine();const d=(await worker.recognize(c)).data;r=front(d.text);await readHindi(c,d.lines,r.name);cutPhoto(c,d.words)}
+   let r;if(inClaude)r=await viaClaude(c);else{await engine();const d=(await worker.recognize(c)).data;r=front(d.text);await readHindi(c,d.lines,r.name);}
    if(mine===run)finish(r.num,r.name)}catch(x){if(mine===run)say(7)}};
  i.src=URL.createObjectURL(f)};
 for(const id of["scan","start","r1","save"])el(id)?.addEventListener("click",()=>{if(stream||msg!==""){stop();say("")}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&stream){stop();say("")}});
 document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",words));
 words();
+/* scanner pehle se taiyaar */
+if(!inClaude)setTimeout(()=>engine().catch(()=>{}),800);
 })();
 </script>
 
